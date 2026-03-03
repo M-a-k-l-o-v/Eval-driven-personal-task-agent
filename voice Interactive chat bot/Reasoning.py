@@ -1,11 +1,13 @@
 import ollama, json
 from API_and_tools import *
 MODEL = "gemma3:4b"
+PERSONALITY = "personal doctor"
 
 def lam_reasoning(prompt):
     response = ollama.chat(
         model = MODEL,
         messages=[
+            {"role": "system","content": PERSONALITY},
             {"role": "user","content": prompt}
         ]
     )
