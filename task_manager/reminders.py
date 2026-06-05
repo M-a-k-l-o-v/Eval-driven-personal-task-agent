@@ -2,8 +2,8 @@ import datetime
 import threading
 from typing import Callable, List, Optional
 
-from .tasks import list_tasks, Task, update_task
 from . import notifier
+from .tasks import Task, list_tasks, update_task
 
 
 def _as_utc(dt: datetime.datetime) -> datetime.datetime:

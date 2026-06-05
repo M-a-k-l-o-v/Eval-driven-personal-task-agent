@@ -4,7 +4,7 @@ import datetime
 from dataclasses import dataclass, field
 from typing import List, Optional
 
-from .notion_client import query_database, create_page, update_page
+from .notion_client import create_page, query_database, update_page
 
 
 def _as_utc(dt: datetime.datetime) -> datetime.datetime:
@@ -33,10 +33,18 @@ class Task:
         if "Due" in props and props["Due"].get("date"):
             due = _as_utc(datetime.datetime.fromisoformat(props["Due"]["date"]["start"]))
         status = ""
-        if "Status" in props and isinstance(props["Status"], dict) and props["Status"].get("select"):
+        if (
+            "Status" in props
+            and isinstance(props["Status"], dict)
+            and props["Status"].get("select")
+        ):
             status = props["Status"]["select"].get("name", "")
         priority = None
-        if "Priority" in props and isinstance(props["Priority"], dict) and props["Priority"].get("select"):
+        if (
+            "Priority" in props
+            and isinstance(props["Priority"], dict)
+            and props["Priority"].get("select")
+        ):
             priority = props["Priority"]["select"].get("name")
         tags = []
         if "Tags" in props and props["Tags"].get("multi_select"):
@@ -52,11 +60,13 @@ def list_tasks(database_id: str) -> List[Task]:
     return results
 
 
-def create_task(database_id: str, title: str, due: Optional[datetime.datetime] = None,
-                priority: Optional[str] = None) -> Task:
-    props: dict = {
-        "Name": {"title": [{"text": {"content": title}}]}
-    }
+def create_task(
+    database_id: str,
+    title: str,
+    due: Optional[datetime.datetime] = None,
+    priority: Optional[str] = None,
+) -> Task:
+    props: dict = {"Name": {"title": [{"text": {"content": title}}]}}
     if due:
         props["Due"] = {"date": {"start": _as_utc(due).isoformat()}}
     if priority:

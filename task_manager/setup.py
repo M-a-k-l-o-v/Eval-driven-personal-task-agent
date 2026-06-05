@@ -1,4 +1,5 @@
 """Convenience helpers for creating Notion databases used by Baymax."""
+
 from typing import Dict
 
 from .notion_client import create_database

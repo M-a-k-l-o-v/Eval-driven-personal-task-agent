@@ -6,15 +6,15 @@ fingerprint. When the fingerprint changes it calls `on_change(new_tasks)`.
 This is intentionally simple (polling) so it can be run as a cron job or
 as a long-running process.
 """
+
 from __future__ import annotations
 
 import hashlib
 import json
 import os
-from pathlib import Path
 import threading
-import time
-from typing import Callable, Dict, List, Optional
+from pathlib import Path
+from typing import Callable, List, Optional
 
 from .tasks import Task, list_tasks
 
@@ -23,14 +23,16 @@ def _fingerprint(tasks: List[Task]) -> str:
     # Create a stable JSON representation of tasks for hashing
     serial = []
     for t in sorted(tasks, key=lambda x: x.id):
-        serial.append({
-            "id": t.id,
-            "title": t.title,
-            "due": str(t.due),
-            "status": t.status,
-            "priority": t.priority,
-            "tags": list(t.tags) if getattr(t, "tags", None) is not None else [],
-        })
+        serial.append(
+            {
+                "id": t.id,
+                "title": t.title,
+                "due": str(t.due),
+                "status": t.status,
+                "priority": t.priority,
+                "tags": list(t.tags) if getattr(t, "tags", None) is not None else [],
+            }
+        )
     data = json.dumps(serial, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
@@ -44,7 +46,12 @@ class ChangeWatcher:
         on_change: callback called with new task list when change detected
     """
 
-    def __init__(self, db_id: str, interval: float = 60.0, on_change: Optional[Callable[[List[Task]], None]] = None):
+    def __init__(
+        self,
+        db_id: str,
+        interval: float = 60.0,
+        on_change: Optional[Callable[[List[Task]], None]] = None,
+    ):
         self.db_id = db_id
         self.interval = interval
         self.on_change = on_change

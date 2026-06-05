@@ -6,9 +6,8 @@ import os
 import sys
 import time
 
-from . import tasks, reminders
-from . import notifier
 from . import config as baymax_config
+from . import notifier, reminders, tasks
 from . import setup as setup_module
 from . import watcher as watcher_module
 
@@ -35,38 +34,43 @@ def main():
     remind = sub.add_parser("start-reminders")
     remind.add_argument("--db", required=True, help="Notion database ID")
     remind.add_argument("--interval", type=float, default=60.0)
-    remind.add_argument("--notify-channels",
-                        help="comma-separated list of notifier names (console,message,alarm)")
-    remind.add_argument("--watch-interval", type=float, default=15.0,
-                        help="seconds between DB-change checks")
-    remind.add_argument("--no-db-watch", action="store_true",
-                        help="disable DB change monitor")
+    remind.add_argument(
+        "--notify-channels", help="comma-separated list of notifier names (console,message,alarm)"
+    )
+    remind.add_argument(
+        "--watch-interval", type=float, default=15.0, help="seconds between DB-change checks"
+    )
+    remind.add_argument("--no-db-watch", action="store_true", help="disable DB change monitor")
 
     test_notifier = sub.add_parser("test-notifier")
-    test_notifier.add_argument("--notify-channels",
-                               help="comma-separated list of notifier names (console,message,alarm)")
+    test_notifier.add_argument(
+        "--notify-channels", help="comma-separated list of notifier names (console,message,alarm)"
+    )
 
     cfg = sub.add_parser("config")
     cfg_sub = cfg.add_subparsers(dest="cfg_cmd")
 
     cfg_set = cfg_sub.add_parser("set")
-    cfg_set.add_argument("key", help="config key to set (eg: message_recipient, notification_channels)")
+    cfg_set.add_argument(
+        "key", help="config key to set (eg: message_recipient, notification_channels)"
+    )
     cfg_set.add_argument("value", help="value to store")
 
     cfg_show = cfg_sub.add_parser("show")
     cfg_show.add_argument("--raw", action="store_true", help="Print raw JSON config")
 
     setup = sub.add_parser("setup-db")
-    setup.add_argument("--parent", required=True,
-                       help="Notion page ID under which to create the database")
+    setup.add_argument(
+        "--parent", required=True, help="Notion page ID under which to create the database"
+    )
     setup.add_argument("--name", default="Tasks", help="Name of the new database")
 
     changepoint = sub.add_parser("changepoint-check")
     changepoint.add_argument("--db", required=True, help="Notion database ID")
-    changepoint.add_argument("--state-file",
-                             help="path to watcher state file for cron mode")
-    changepoint.add_argument("--notify-channels",
-                             help="comma-separated list of notifier names (console,message,alarm)")
+    changepoint.add_argument("--state-file", help="path to watcher state file for cron mode")
+    changepoint.add_argument(
+        "--notify-channels", help="comma-separated list of notifier names (console,message,alarm)"
+    )
 
     args = parser.parse_args()
 
@@ -90,7 +94,9 @@ def main():
         if args.notify_channels:
             channels_val = args.notify_channels
         else:
-            channels_val = os.environ.get("NOTIFICATION_CHANNELS") or baymax_config.get("notification_channels")
+            channels_val = os.environ.get("NOTIFICATION_CHANNELS") or baymax_config.get(
+                "notification_channels"
+            )
         if channels_val:
             channels = [c.strip() for c in channels_val.split(",") if c.strip()]
             notifier.configure(channels)
@@ -104,6 +110,7 @@ def main():
 
         svc.on_reminder = on_rem
         if not args.no_db_watch:
+
             def on_db_change(_tasks):
                 print("[watcher] Notion DB changed; forcing immediate reminder recheck")
                 svc.request_recheck()
@@ -151,7 +158,9 @@ def main():
         if args.notify_channels:
             channels_val = args.notify_channels
         else:
-            channels_val = os.environ.get("NOTIFICATION_CHANNELS") or baymax_config.get("notification_channels")
+            channels_val = os.environ.get("NOTIFICATION_CHANNELS") or baymax_config.get(
+                "notification_channels"
+            )
         if channels_val:
             channels = [c.strip() for c in channels_val.split(",") if c.strip()]
             notifier.configure(channels)
@@ -173,7 +182,9 @@ def main():
         if args.notify_channels:
             channels_val = args.notify_channels
         else:
-            channels_val = os.environ.get("NOTIFICATION_CHANNELS") or baymax_config.get("notification_channels")
+            channels_val = os.environ.get("NOTIFICATION_CHANNELS") or baymax_config.get(
+                "notification_channels"
+            )
         if channels_val:
             channels = [c.strip() for c in channels_val.split(",") if c.strip()]
             notifier.configure(channels)

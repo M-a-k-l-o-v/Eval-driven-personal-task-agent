@@ -11,15 +11,16 @@ easily add `EmailNotifier`, `TelegramNotifier`, etc.  A special
 `AlarmNotifier` is responsible for telling the Mac to set a real
 clock/alarm event.
 """
+
 from __future__ import annotations
 
 import datetime
-import subprocess
 import os
+import subprocess
 from typing import List, Optional
 
-from .tasks import Task
 from . import config
+from .tasks import Task
 
 
 def _escape_applescript_text(value: str) -> str:
@@ -62,16 +63,16 @@ def ensure_task_reminder(task: Task, reminder_list: Optional[str] = None) -> boo
             'tell application "Reminders"\n'
             'set theList to list "%s"\n'
             'set marker to "%s"\n'
-            'set matches to every reminder of theList whose name contains marker\n'
-            'if (count of matches) is 0 then\n'
+            "set matches to every reminder of theList whose name contains marker\n"
+            "if (count of matches) is 0 then\n"
             'make new reminder in theList with properties {name:"%s", due date:date "%s"}\n'
             'return "created"\n'
-            'end if\n'
-            'set r to item 1 of matches\n'
+            "end if\n"
+            "set r to item 1 of matches\n"
             'set name of r to "%s"\n'
             'set due date of r to date "%s"\n'
             'return "updated"\n'
-            'end tell\n'
+            "end tell\n"
         ) % (
             _escape_applescript_text(list_name),
             _escape_applescript_text(marker),
@@ -85,15 +86,15 @@ def ensure_task_reminder(task: Task, reminder_list: Optional[str] = None) -> boo
             'tell application "Reminders"\n'
             'set theList to list "%s"\n'
             'set marker to "%s"\n'
-            'set matches to every reminder of theList whose name contains marker\n'
-            'if (count of matches) is 0 then\n'
+            "set matches to every reminder of theList whose name contains marker\n"
+            "if (count of matches) is 0 then\n"
             'make new reminder in theList with properties {name:"%s"}\n'
             'return "created"\n'
-            'end if\n'
-            'set r to item 1 of matches\n'
+            "end if\n"
+            "set r to item 1 of matches\n"
             'set name of r to "%s"\n'
             'return "updated"\n'
-            'end tell\n'
+            "end tell\n"
         ) % (
             _escape_applescript_text(list_name),
             _escape_applescript_text(marker),
@@ -117,12 +118,12 @@ def get_task_reminder_completed(task: Task, reminder_list: Optional[str] = None)
         'tell application "Reminders"\n'
         'set theList to list "%s"\n'
         'set marker to "%s"\n'
-        'set matches to every reminder of theList whose name contains marker\n'
+        "set matches to every reminder of theList whose name contains marker\n"
         'if (count of matches) is 0 then return "missing"\n'
-        'set r to item 1 of matches\n'
+        "set r to item 1 of matches\n"
         'if completed of r then return "true"\n'
         'return "false"\n'
-        'end tell\n'
+        "end tell\n"
     ) % (_escape_applescript_text(list_name), _escape_applescript_text(marker))
     proc = subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
     if proc.returncode != 0:
@@ -137,7 +138,9 @@ def get_task_reminder_completed(task: Task, reminder_list: Optional[str] = None)
     return None
 
 
-def set_task_reminder_completed(task: Task, completed: bool, reminder_list: Optional[str] = None) -> bool:
+def set_task_reminder_completed(
+    task: Task, completed: bool, reminder_list: Optional[str] = None
+) -> bool:
     """Set completion on all reminders matching this task marker."""
     list_name = reminder_list or _configured_reminder_list()
     marker = _task_marker(task.id)
@@ -146,13 +149,13 @@ def set_task_reminder_completed(task: Task, completed: bool, reminder_list: Opti
         'tell application "Reminders"\n'
         'set theList to list "%s"\n'
         'set marker to "%s"\n'
-        'set matches to every reminder of theList whose name contains marker\n'
+        "set matches to every reminder of theList whose name contains marker\n"
         'if (count of matches) is 0 then return "missing"\n'
-        'repeat with r in matches\n'
-        'set completed of r to %s\n'
-        'end repeat\n'
+        "repeat with r in matches\n"
+        "set completed of r to %s\n"
+        "end repeat\n"
         'return "ok"\n'
-        'end tell\n'
+        "end tell\n"
     ) % (
         _escape_applescript_text(list_name),
         _escape_applescript_text(marker),
@@ -183,7 +186,7 @@ class MessageNotifier(Notifier):
     """Send reminder via the Messages app (macOS only).
 
     This implementation uses `osascript` to send a message to a fixed
-    recipient via Messages. The phone number or Apple ID should be 
+    recipient via Messages. The phone number or Apple ID should be
     configured via the `MESSAGE_RECIPIENT` environment variable.
 
     """
@@ -193,21 +196,21 @@ class MessageNotifier(Notifier):
 
     def notify(self, task: Task) -> None:
         text = f"{task.title} is due at {task.due}"
-        
+
         # Escape special characters for AppleScript
         text_escaped = text.replace('"', '\\"')
         recipient_escaped = self.recipient.replace('"', '\\"')
-        
+
         # Try to send via participant (more reliable than buddy)
         script = (
             f'tell application "Messages"\n'
-            f'activate\n'
-            f'set targetService to 1st service whose service type = iMessage\n'
+            f"activate\n"
+            f"set targetService to 1st service whose service type = iMessage\n"
             f'set targetBuddy to participant "{recipient_escaped}" of targetService\n'
             f'send "{text_escaped}" to targetBuddy\n'
-            f'end tell'
+            f"end tell"
         )
-        
+
         print(f"[MessageNotifier] Sending to {self.recipient}: {text}")
         proc = subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
         if proc.returncode != 0:
@@ -238,18 +241,15 @@ class AlarmNotifier(Notifier):
             f'display notification "{subtitle_escaped}" with title "{title_escaped}"'
         )
 
-        proc = subprocess.run(["osascript", "-e", notification_script], capture_output=True, text=True)
+        proc = subprocess.run(
+            ["osascript", "-e", notification_script], capture_output=True, text=True
+        )
         if proc.returncode != 0:
             print("notification failed", proc.returncode, proc.stdout, proc.stderr)
             raise RuntimeError(f"notification failed: rc={proc.returncode} stderr={proc.stderr!r}")
 
         # Ring an audible alarm immediately when the task becomes due.
-        ring_script = (
-            f"repeat {self.alarm_rings} times\n"
-            "beep\n"
-            "delay 0.4\n"
-            "end repeat"
-        )
+        ring_script = f"repeat {self.alarm_rings} times\nbeep\ndelay 0.4\nend repeat"
         proc = subprocess.run(["osascript", "-e", ring_script], capture_output=True, text=True)
         if proc.returncode != 0:
             print(f"[AlarmNotifier] alarm ring failed: rc={proc.returncode}")

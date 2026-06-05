@@ -8,6 +8,7 @@ API:
 - `set(key, value)`
 - `load()` / `save()` (internal)
 """
+
 from __future__ import annotations
 
 import json
