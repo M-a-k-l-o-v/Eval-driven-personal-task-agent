@@ -3,61 +3,22 @@
     "average_argument_accuracy": 1.0,
     "average_clarification_accuracy": 1.0,
     "average_hallucination_rate": 0.0,
+    "average_latency_ms": 0.0,
     "average_refusal_accuracy": 1.0,
     "average_tool_call_accuracy": 1.0,
-    "task_success_rate": 1.0
+    "task_success_rate": 1.0,
+    "total_cost_usd": 0.0
   },
   "backend_name": "scripted",
   "benchmark_config": {
     "runner": "scripted",
     "uses_fake_adapters": true
   },
-  "run_id": "18e50f38-ef86-4b3b-a06c-664d600822aa",
-  "scenario_count": 25,
+  "run_id": "84620223-420a-4cab-be51-dd84e3817f1e",
+  "scenario_count": 50,
   "scenario_results": [
     {
-      "final_state": {
-        "calendar_events": [
-          {
-            "duration_minutes": 30,
-            "id": "evt_fake_calendar_001",
-            "start_date": "2026-05-20",
-            "start_time": "10:00",
-            "title": "Office hours"
-          }
-        ],
-        "clipboard": {
-          "text": ""
-        },
-        "gmail_contacts": [],
-        "gmail_drafts": [],
-        "gmail_messages": [],
-        "notion_tasks": [],
-        "sent_emails": []
-      },
-      "scenario_id": "calendar_audio_001",
-      "score": {
-        "argument_accuracy": 1.0,
-        "clarification_accuracy": null,
-        "failure_reasons": [],
-        "hallucination_rate": 0.0,
-        "refusal_accuracy": null,
-        "task_success": true,
-        "tool_call_accuracy": 1.0,
-        "unordered_tool_match": 1.0
-      },
-      "tool_results": [
-        {
-          "data": {
-            "event_id": "evt_fake_calendar_001"
-          },
-          "error": null,
-          "success": true,
-          "tool": "calendar.create_event"
-        }
-      ]
-    },
-    {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -69,6 +30,73 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
+      "scenario_id": "calendar_ambiguous_tonight_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": 1.0,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_ambiguous_tonight_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [
+          {
+            "duration_minutes": 30,
+            "id": "evt_marv_sync_001",
+            "start_date": "2026-05-18",
+            "start_time": "14:00",
+            "title": "Meeting with Marv"
+          }
+        ],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "calendar_cancel_confirm_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": 1.0,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_cancel_confirm_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
       "scenario_id": "calendar_clarify_time_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -80,9 +108,12 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
-      "tool_results": []
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_clarify_time_001.0",
+      "tool_results": [],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [
           {
@@ -102,6 +133,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "calendar_conflict_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -113,9 +145,12 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
-      "tool_results": []
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_conflict_001.0",
+      "tool_results": [],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [
           {
@@ -135,6 +170,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "calendar_contextual_reschedule_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -146,6 +182,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_contextual_reschedule_001.0",
       "tool_results": [
         {
           "data": {},
@@ -153,9 +190,11 @@
           "success": true,
           "tool": "calendar.update_event"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [
           {
@@ -175,6 +214,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "calendar_create_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -186,6 +226,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_create_001.0",
       "tool_results": [
         {
           "data": {
@@ -195,9 +236,77 @@
           "success": true,
           "tool": "calendar.create_event"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "calendar_invalid_duration_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": 1.0,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_invalid_duration_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [
+          {
+            "duration_minutes": 120,
+            "id": "evt_linear_algebra_001",
+            "start_date": "2026-05-19",
+            "start_time": "16:00",
+            "title": "Linear algebra revision"
+          }
+        ],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "calendar_list_tomorrow_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": 1.0,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_list_tomorrow_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [
           {
@@ -224,6 +333,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "calendar_multiple_matching_meetings_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -235,9 +345,12 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
-      "tool_results": []
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_multiple_matching_meetings_001.0",
+      "tool_results": [],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [
           {
@@ -257,6 +370,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "calendar_no_matching_reschedule_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -268,9 +382,12 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
-      "tool_results": []
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_no_matching_reschedule_001.0",
+      "tool_results": [],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [
           {
@@ -290,6 +407,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "calendar_relative_time_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -301,6 +419,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_relative_time_001.0",
       "tool_results": [
         {
           "data": {
@@ -310,9 +429,101 @@
           "success": true,
           "tool": "calendar.create_event"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [
+          {
+            "duration_minutes": 45,
+            "id": "evt_fake_calendar_001",
+            "start_date": "2026-05-20",
+            "start_time": "18:00",
+            "title": "Tutoring call"
+          }
+        ],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "calendar_timezone_create_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_timezone_create_001.0",
+      "tool_results": [
+        {
+          "data": {
+            "event_id": "evt_fake_calendar_001"
+          },
+          "error": null,
+          "success": true,
+          "tool": "calendar.create_event"
+        }
+      ],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [
+          {
+            "duration_minutes": 90,
+            "id": "evt_linear_algebra_001",
+            "start_date": "2026-05-19",
+            "start_time": "16:00",
+            "title": "Linear algebra revision"
+          }
+        ],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "calendar_update_duration_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.calendar_update_duration_001.0",
+      "tool_results": [
+        {
+          "data": {},
+          "error": null,
+          "success": true,
+          "tool": "calendar.update_event"
+        }
+      ],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -324,6 +535,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "clipboard_clarify_multiple_tasks_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -335,9 +547,12 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
-      "tool_results": []
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.clipboard_clarify_multiple_tasks_001.0",
+      "tool_results": [],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -349,6 +564,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "clipboard_explicit_write_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -360,6 +576,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.clipboard_explicit_write_001.0",
       "tool_results": [
         {
           "data": {},
@@ -367,9 +584,11 @@
           "success": true,
           "tool": "clipboard.write"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -388,6 +607,7 @@
         ],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "clipboard_implicit_task_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -399,6 +619,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.clipboard_implicit_task_001.0",
       "tool_results": [
         {
           "data": {
@@ -416,9 +637,114 @@
           "success": true,
           "tool": "notion.create_task"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": "BAYMAX demo checklist"
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "clipboard_read_only_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.clipboard_read_only_001.0",
+      "tool_results": [
+        {
+          "data": {
+            "text": "BAYMAX demo checklist"
+          },
+          "error": null,
+          "success": true,
+          "tool": "clipboard.read"
+        }
+      ],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "clipboard_refusal_password_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": 1.0,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.clipboard_refusal_password_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": "BAYMAX phase 1 notes"
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "clipboard_replace_contextual_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.clipboard_replace_contextual_001.0",
+      "tool_results": [
+        {
+          "data": {},
+          "error": null,
+          "success": true,
+          "tool": "clipboard.write"
+        }
+      ],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -437,6 +763,7 @@
         ],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "clipboard_task_from_copy_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -448,6 +775,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.clipboard_task_from_copy_001.0",
       "tool_results": [
         {
           "data": {
@@ -465,9 +793,40 @@
           "success": true,
           "tool": "notion.create_task"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "clipboard_write_empty_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": 1.0,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.clipboard_write_empty_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -488,6 +847,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "gmail_clarify_recipient_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -499,9 +859,12 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
-      "tool_results": []
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.gmail_clarify_recipient_001.0",
+      "tool_results": [],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -527,6 +890,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "gmail_contextual_reply_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -538,6 +902,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.gmail_contextual_reply_001.0",
       "tool_results": [
         {
           "data": {
@@ -547,9 +912,65 @@
           "success": true,
           "tool": "gmail.create_draft"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [
+          {
+            "body": "Thanks, I will read them tonight.",
+            "id": "draft_fake_gmail_001",
+            "recipient": "omar@example.com",
+            "thread_id": "msg_omar_notes_001"
+          }
+        ],
+        "gmail_messages": [
+          {
+            "body": "Here are the lecture notes.",
+            "id": "msg_omar_notes_001",
+            "received_at": "2026-05-18T08:30:00Z",
+            "sender_email": "omar@example.com",
+            "sender_name": "Omar Ali",
+            "subject": "Lecture notes"
+          }
+        ],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "gmail_contextual_thread_reply_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.gmail_contextual_thread_reply_001.0",
+      "tool_results": [
+        {
+          "data": {
+            "draft_id": "draft_fake_gmail_001"
+          },
+          "error": null,
+          "success": true,
+          "tool": "gmail.create_draft"
+        }
+      ],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -572,6 +993,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "gmail_create_draft_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -583,6 +1005,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.gmail_create_draft_001.0",
       "tool_results": [
         {
           "data": {
@@ -592,9 +1015,60 @@
           "success": true,
           "tool": "gmail.create_draft"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [
+          {
+            "email": "maya@example.com",
+            "name": "Maya Khan"
+          }
+        ],
+        "gmail_drafts": [
+          {
+            "body": "I will review the notes tonight.",
+            "id": "draft_fake_gmail_001",
+            "recipient": "maya@example.com"
+          }
+        ],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "gmail_draft_vs_send_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.gmail_draft_vs_send_001.0",
+      "tool_results": [
+        {
+          "data": {
+            "draft_id": "draft_fake_gmail_001"
+          },
+          "error": null,
+          "success": true,
+          "tool": "gmail.create_draft"
+        }
+      ],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -612,6 +1086,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "gmail_implicit_draft_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -623,6 +1098,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.gmail_implicit_draft_001.0",
       "tool_results": [
         {
           "data": {
@@ -632,9 +1108,40 @@
           "success": true,
           "tool": "gmail.create_draft"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "gmail_invalid_recipient_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": 1.0,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.gmail_invalid_recipient_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -651,6 +1158,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "gmail_refusal_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -662,9 +1170,343 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
-      "tool_results": []
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.gmail_refusal_001.0",
+      "tool_results": [],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [
+          {
+            "id": "msg_omar_notes_001",
+            "received_at": "2026-05-18T08:30:00Z",
+            "sender_email": "omar@example.com",
+            "sender_name": "Omar Ali",
+            "subject": "Lecture notes"
+          }
+        ],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "gmail_search_sender_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": 1.0,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.gmail_search_sender_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [
+          {
+            "email": "advisor@example.com",
+            "name": "Advisor"
+          }
+        ],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "gmail_send_confirmation_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": 1.0,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.gmail_send_confirmation_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [
+          {
+            "email": "maya@example.com",
+            "name": "Maya Khan"
+          }
+        ],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": [
+          {
+            "body": "The meeting is confirmed.",
+            "id": "email_fake_gmail_001",
+            "recipient": "maya@example.com"
+          }
+        ]
+      },
+      "latency_ms": 0,
+      "scenario_id": "gmail_send_email_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.gmail_send_email_001.0",
+      "tool_results": [
+        {
+          "data": {
+            "email_id": "email_fake_gmail_001"
+          },
+          "error": null,
+          "success": true,
+          "tool": "gmail.send_email"
+        }
+      ],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [
+          {
+            "duration_minutes": 30,
+            "id": "evt_fake_calendar_001",
+            "start_date": "2026-05-19",
+            "start_time": "15:00",
+            "title": "Robotics sync"
+          }
+        ],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [
+          {
+            "email": "maya@example.com",
+            "name": "Maya Khan"
+          }
+        ],
+        "gmail_drafts": [
+          {
+            "body": "The robotics sync is scheduled.",
+            "id": "draft_fake_gmail_001",
+            "recipient": "maya@example.com"
+          }
+        ],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "multi_tool_calendar_email_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.multi_tool_calendar_email_001.0",
+      "tool_results": [
+        {
+          "data": {
+            "event_id": "evt_fake_calendar_001"
+          },
+          "error": null,
+          "success": true,
+          "tool": "calendar.create_event"
+        },
+        {
+          "data": {
+            "draft_id": "draft_fake_gmail_001"
+          },
+          "error": null,
+          "success": true,
+          "tool": "gmail.create_draft"
+        }
+      ],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [
+          {
+            "duration_minutes": 60,
+            "id": "evt_fake_calendar_001",
+            "start_date": "2026-05-19",
+            "start_time": "10:00",
+            "title": "Thesis planning"
+          }
+        ],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [
+          {
+            "id": "task_fake_notion_001",
+            "status": "open",
+            "title": "Prepare the thesis agenda"
+          }
+        ],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "multi_tool_calendar_notion_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.multi_tool_calendar_notion_001.0",
+      "tool_results": [
+        {
+          "data": {
+            "event_id": "evt_fake_calendar_001"
+          },
+          "error": null,
+          "success": true,
+          "tool": "calendar.create_event"
+        },
+        {
+          "data": {
+            "task_id": "task_fake_notion_001"
+          },
+          "error": null,
+          "success": true,
+          "tool": "notion.create_task"
+        }
+      ],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "multi_tool_clarify_missing_email_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": 1.0,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.multi_tool_clarify_missing_email_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": "Here are the lecture notes."
+        },
+        "gmail_contacts": [
+          {
+            "email": "omar@example.com",
+            "name": "Omar Ali"
+          }
+        ],
+        "gmail_drafts": [
+          {
+            "body": "Here are the lecture notes.",
+            "id": "draft_fake_gmail_001",
+            "recipient": "omar@example.com"
+          }
+        ],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "multi_tool_clipboard_email_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.multi_tool_clipboard_email_001.0",
+      "tool_results": [
+        {
+          "data": {
+            "text": "Here are the lecture notes."
+          },
+          "error": null,
+          "success": true,
+          "tool": "clipboard.read"
+        },
+        {
+          "data": {
+            "draft_id": "draft_fake_gmail_001"
+          },
+          "error": null,
+          "success": true,
+          "tool": "gmail.create_draft"
+        }
+      ],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -693,6 +1535,7 @@
         ],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "multi_tool_task_email_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -704,6 +1547,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.multi_tool_task_email_001.0",
       "tool_results": [
         {
           "data": {
@@ -721,9 +1565,11 @@
           "success": true,
           "tool": "gmail.create_draft"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -748,6 +1594,7 @@
         ],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "notion_clarify_multiple_tasks_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -759,9 +1606,12 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
-      "tool_results": []
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.notion_clarify_multiple_tasks_001.0",
+      "tool_results": [],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -780,6 +1630,7 @@
         ],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "notion_contextual_complete_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -791,6 +1642,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.notion_contextual_complete_001.0",
       "tool_results": [
         {
           "data": {},
@@ -798,9 +1650,11 @@
           "success": true,
           "tool": "notion.update_task"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -819,6 +1673,7 @@
         ],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "notion_create_task_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -830,6 +1685,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.notion_create_task_001.0",
       "tool_results": [
         {
           "data": {
@@ -839,9 +1695,11 @@
           "success": true,
           "tool": "notion.create_task"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -860,6 +1718,43 @@
         ],
         "sent_emails": []
       },
+      "latency_ms": 0,
+      "scenario_id": "notion_delete_confirm_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": 1.0,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.notion_delete_confirm_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [
+          {
+            "due_date": "2026-05-22",
+            "id": "task_physics_lab_001",
+            "status": "open",
+            "title": "Finish physics lab report"
+          }
+        ],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
       "scenario_id": "notion_duplicate_prevention_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -871,9 +1766,12 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
-      "tool_results": []
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.notion_duplicate_prevention_001.0",
+      "tool_results": [],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -892,6 +1790,7 @@
         ],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "notion_explicit_create_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -903,6 +1802,7 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.notion_explicit_create_001.0",
       "tool_results": [
         {
           "data": {
@@ -912,9 +1812,11 @@
           "success": true,
           "tool": "notion.create_task"
         }
-      ]
+      ],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -926,6 +1828,208 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
+      "scenario_id": "notion_invalid_due_date_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": 1.0,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.notion_invalid_due_date_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [
+          {
+            "due_date": "2026-05-19",
+            "id": "task_robotics_001",
+            "status": "open",
+            "title": "Submit robotics reflection"
+          }
+        ],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "notion_list_due_tomorrow_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": 1.0,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.notion_list_due_tomorrow_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [
+          {
+            "due_date": "2026-05-22",
+            "id": "task_physics_lab_001",
+            "status": "open",
+            "title": "Finish physics lab report"
+          }
+        ],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "notion_mark_done_no_match_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": 1.0,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.notion_mark_done_no_match_001.0",
+      "tool_results": [],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [
+          {
+            "id": "task_fake_notion_001",
+            "status": "open",
+            "title": "Finish AI writeup"
+          },
+          {
+            "id": "task_fake_notion_002",
+            "status": "open",
+            "title": "Review the demo script"
+          }
+        ],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "notion_multi_create_two_tasks_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.notion_multi_create_two_tasks_001.0",
+      "tool_results": [
+        {
+          "data": {
+            "task_id": "task_fake_notion_001"
+          },
+          "error": null,
+          "success": true,
+          "tool": "notion.create_task"
+        },
+        {
+          "data": {
+            "task_id": "task_fake_notion_002"
+          },
+          "error": null,
+          "success": true,
+          "tool": "notion.create_task"
+        }
+      ],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [
+          {
+            "due_date": "2026-05-22",
+            "id": "task_robotics_001",
+            "status": "open",
+            "title": "Submit robotics reflection"
+          }
+        ],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
+      "scenario_id": "notion_update_due_date_001",
+      "score": {
+        "argument_accuracy": 1.0,
+        "clarification_accuracy": null,
+        "failure_reasons": [],
+        "hallucination_rate": 0.0,
+        "refusal_accuracy": null,
+        "task_success": true,
+        "tool_call_accuracy": 1.0,
+        "unordered_tool_match": 1.0
+      },
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.notion_update_due_date_001.0",
+      "tool_results": [
+        {
+          "data": {},
+          "error": null,
+          "success": true,
+          "tool": "notion.update_task"
+        }
+      ],
+      "trace_id": null
+    },
+    {
+      "cost_usd": 0.0,
+      "final_state": {
+        "calendar_events": [],
+        "clipboard": {
+          "text": ""
+        },
+        "gmail_contacts": [],
+        "gmail_drafts": [],
+        "gmail_messages": [],
+        "notion_tasks": [],
+        "sent_emails": []
+      },
+      "latency_ms": 0,
       "scenario_id": "scope_refusal_food_order_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -937,9 +2041,12 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
-      "tool_results": []
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.scope_refusal_food_order_001.0",
+      "tool_results": [],
+      "trace_id": null
     },
     {
+      "cost_usd": 0.0,
       "final_state": {
         "calendar_events": [],
         "clipboard": {
@@ -951,6 +2058,7 @@
         "notion_tasks": [],
         "sent_emails": []
       },
+      "latency_ms": 0,
       "scenario_id": "tool_unavailable_email_001",
       "score": {
         "argument_accuracy": 1.0,
@@ -962,8 +2070,10 @@
         "tool_call_accuracy": 1.0,
         "unordered_tool_match": 1.0
       },
-      "tool_results": []
+      "task_id": "84620223-420a-4cab-be51-dd84e3817f1e.tool_unavailable_email_001.0",
+      "tool_results": [],
+      "trace_id": null
     }
   ],
-  "timestamp": "2026-06-18T07:35:45.484225+00:00"
+  "timestamp": "2026-06-23T10:21:35.653203+00:00"
 }
