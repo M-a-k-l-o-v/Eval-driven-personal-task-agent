@@ -178,7 +178,7 @@ def sample_value(name: str, prop: dict[str, Any]) -> Any:
         return max(int(prop.get("minimum", 1)), 30)
     if kind == "string":
         fmt = prop.get("format")
-        if fmt == "email":
+        if fmt == "email" or name == "recipient":  # v1 documents it as an address, schema silent
             return "contract.test@example.com"
         if fmt == "date-time":
             return _SAMPLE_START.isoformat()
