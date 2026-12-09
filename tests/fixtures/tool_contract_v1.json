@@ -1,0 +1,157 @@
+{
+  "calendar.create_event": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "start_date": {
+        "type": "string"
+      },
+      "start_time": {
+        "type": "string"
+      },
+      "duration_minutes": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "title",
+      "start_date",
+      "start_time",
+      "duration_minutes"
+    ]
+  },
+  "calendar.update_event": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "event_id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "start_date": {
+        "type": "string"
+      },
+      "start_time": {
+        "type": "string"
+      },
+      "duration_minutes": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "event_id"
+    ]
+  },
+  "notion.create_task": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "due_date": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "done"
+        ]
+      }
+    },
+    "required": [
+      "title"
+    ]
+  },
+  "notion.update_task": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "task_id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "done"
+        ]
+      },
+      "due_date": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "task_id"
+    ]
+  },
+  "gmail.create_draft": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "recipient": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "subject": {
+        "type": "string"
+      },
+      "thread_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "recipient",
+      "body"
+    ]
+  },
+  "gmail.send_email": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "recipient": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "subject": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "recipient",
+      "body"
+    ]
+  },
+  "clipboard.read": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "clipboard.write": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "text"
+    ]
+  }
+}
