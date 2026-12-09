@@ -102,7 +102,8 @@ def render(version: str) -> str:
         f"(`TOOL_CONTRACT_V{num}`). This file is generated from it. If this file and the "
         "registry disagree, the registry wins; regenerate with `scripts/gen_tools_md.py`.",
         "",
-        f"Meta-tool text version: `{contract.meta_tools_version}` (`src/baymax/core/meta_tools.py`).",
+        f"Meta-tool text version: `{contract.meta_tools_version}` "
+        "(`src/baymax/core/meta_tools.py`).",
         "",
     ]
     if not draft:
