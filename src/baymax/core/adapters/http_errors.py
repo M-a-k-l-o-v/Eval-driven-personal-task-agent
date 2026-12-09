@@ -16,7 +16,9 @@ from baymax.core.contracts import ErrorType
 _QUOTA_HINTS = frozenset({"quota", "rate_limit", "rate_limited", "user_rate_limit"})
 
 
-def parse_retry_after(value: str | float | int | None, *, now: datetime | None = None) -> float | None:
+def parse_retry_after(
+    value: str | float | int | None, *, now: datetime | None = None
+) -> float | None:
     """Parse a Retry-After header (delta-seconds or HTTP-date) into seconds."""
     if value is None:
         return None
