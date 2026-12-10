@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, Protocol
@@ -150,7 +151,9 @@ def load_live_tool_adapters() -> list[ToolAdapter]:
     factory = getattr(module, "build_tool_adapters", None)
     if factory is None:
         pytest.fail("HAVE_LIVE_APIS=1 but `baymax.real_tools.build_tool_adapters` does not exist")
-    return list(factory())
+    built = factory()
+    # `build_tool_adapters()` returns {tool name: tool adapter}; accept a plain iterable too.
+    return list(built.values()) if isinstance(built, Mapping) else list(built)
 
 
 def build_subject(impl: Impl) -> Subject:
