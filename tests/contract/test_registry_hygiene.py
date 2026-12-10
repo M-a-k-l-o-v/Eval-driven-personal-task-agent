@@ -128,3 +128,10 @@ def test_v2_only_irreversible_tool_is_gated() -> None:
     """D2: an irreversible write is gated; nothing else needs the gate."""
     for tool, info in get_contract("2").info.items():
         assert info.requires_verification == (info.kind != "read" and not info.reversible), tool
+
+
+def test_v2_time_zone_is_optional_everywhere() -> None:
+    """Owner decision 3: the tool adapter falls back to the user's zone, then config."""
+    for tool, schema in get_contract("2").schemas.items():
+        assert "time_zone" not in schema.get("required", []), tool
+        assert "dependentRequired" not in schema, tool

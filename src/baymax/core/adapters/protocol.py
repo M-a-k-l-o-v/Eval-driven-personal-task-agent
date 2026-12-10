@@ -24,7 +24,8 @@ class ToolContext:
     """Per-request context handed to every tool adapter call."""
 
     trace_id: str
-    user_time_zone: str = "UTC"  # IANA name, e.g. "Europe/London"
+    # IANA name, e.g. "Europe/London". None: the tool adapter uses its config default.
+    user_time_zone: str | None = None
     # Explicit user confirmation for tool adapters that require verification.
     # DECISION: the gate only checks that a non-empty token is present. Binding
     # a token to one specific call (hash of tool + args) is a later hardening.

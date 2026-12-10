@@ -73,10 +73,6 @@ def _has_bad_values(_: str, schema: dict[str, Any], info: ToolInfo) -> bool:
     return info.enabled and any(bad_values(n, p) for n, p in props.items())
 
 
-def _has_dependent_required(_: str, schema: dict[str, Any], info: ToolInfo) -> bool:
-    return info.enabled and bool(schema.get("dependentRequired"))
-
-
 def _window_days(info: ToolInfo) -> int | None:
     found = re.search(r"window <= (\d+) days", info.limits)
     return int(found.group(1)) if found else None
@@ -201,20 +197,6 @@ async def test_constraint_violations_rejected(subject: Subject, impl: str, tool:
 # ----------------------------------------------------------------------------------------
 # Cases (contract v2 only)
 # ----------------------------------------------------------------------------------------
-
-
-@contract_case(versions=("2",), where=_has_dependent_required)
-async def test_dependent_required_fields(subject: Subject, impl: str, tool: str) -> None:
-    """`start` needs `time_zone` on update; both together are accepted."""
-    schema = subject.contract.schemas[tool]
-    props = schema["properties"]
-    for trigger, needed in schema["dependentRequired"].items():
-        base = await valid_args(subject, tool)
-        with_trigger = {**base, trigger: sample_value(trigger, props[trigger])}
-        await _reject_all(subject, tool, base, [(f"{trigger} without {needed}", with_trigger)])
-        complete = {**with_trigger, **{n: sample_value(n, props[n]) for n in needed}}
-        result = await subject.call(tool, complete)
-        assert result.success, f"{tool}: {trigger} with {needed} rejected: {result.error}"
 
 
 @contract_case(versions=("2",), where=_has_window_limit)

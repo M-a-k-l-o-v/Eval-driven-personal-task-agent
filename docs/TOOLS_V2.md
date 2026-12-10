@@ -24,7 +24,7 @@ Meta-tool text version: `meta-tools/2` (`src/baymax/core/meta_tools.py`).
 
 ### `calendar.create_event`
 
-Create a calendar event.
+Create a calendar event. `time_zone` defaults to the user's zone.
 
 Flags: kind: create; reversible.
 
@@ -32,12 +32,12 @@ Flags: kind: create; reversible.
 |---|---|---|
 | title | string | yes |
 | start | string, format `date-time`, RFC 3339 start with UTC offset, e.g. 2026-12-14T15:00:00+00:00 | yes |
-| time_zone | string, IANA time zone, e.g. Europe/London | yes |
+| time_zone | string, IANA time zone, e.g. Europe/London. Only if the user names a zone other than their own. | no |
 | duration_minutes | integer, >= 1 | yes |
 
 ### `calendar.update_event`
 
-Change fields of an existing event. `event_id` comes from `calendar.list_events` or an earlier call in the same request. If `start` is given, `time_zone` is required.
+Change fields of an existing event. `event_id` comes from `calendar.list_events` or an earlier call in the same request. `time_zone` defaults to the user's zone.
 
 Flags: kind: update; reversible.
 
@@ -46,10 +46,8 @@ Flags: kind: update; reversible.
 | event_id | string | yes |
 | title | string | no |
 | start | string, format `date-time`, RFC 3339 start with UTC offset, e.g. 2026-12-14T15:00:00+00:00 | no |
-| time_zone | string, IANA time zone, e.g. Europe/London | no |
+| time_zone | string, IANA time zone, e.g. Europe/London. Only if the user names a zone other than their own. | no |
 | duration_minutes | integer, >= 1 | no |
-
-If `start` is given, also required: `time_zone`.
 
 ### `calendar.list_events`
 

@@ -37,7 +37,6 @@ FAKE_V2_GAP_REASONS: dict[str, str] = {
     "test_constraint_violations_rejected": (
         "no start offset, IANA zone, ISO date or email check; " + _NO_ERROR_TYPE
     ),
-    "test_dependent_required_fields": "update_event has no start/time_zone",
     "test_read_window_limit": "calendar.list_events does not exist in the fakes",
     "test_create_returns_the_new_record_id": "creates return data.<kind>_id, no external_id",
     "test_v2_success_result_is_stamped_and_clean": "results carry no tool_contract_version",

@@ -10,6 +10,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 EMAIL_RE = re.compile(r"^[^@\s<>,;\"\\]+@[^@\s<>,;\"\\]+\.[^@\s<>,;\"\\]+$")
 LOCALHOST_NAMES = frozenset({"127.0.0.1", "::1", "localhost"})
@@ -37,13 +38,29 @@ class NotionConfig:
             raise ValueError("status_map must have exactly the keys 'open' and 'done'")
 
 
+def is_iana_zone(name: str) -> bool:
+    """True if stdlib `zoneinfo` knows `name` (tzdata or the system zone database)."""
+    if not name:
+        return False
+    try:
+        ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError, OSError):
+        return False
+    return True
+
+
 @dataclass(frozen=True)
 class CalendarConfig:
     calendar_id: str = "primary"
+    # Fallback IANA zone when neither the call nor ToolContext.user_time_zone gives one
+    # (owner decision 3). None: such a call is rejected with ARGUMENT_TYPE_ERROR.
+    default_time_zone: str | None = None
 
     def __post_init__(self) -> None:
         if not self.calendar_id:
             raise ValueError("calendar_id is required")
+        if self.default_time_zone is not None and not is_iana_zone(self.default_time_zone):
+            raise ValueError("default_time_zone is not a known IANA zone")
 
 
 @dataclass(frozen=True)

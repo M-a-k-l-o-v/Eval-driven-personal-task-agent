@@ -19,7 +19,6 @@ import base64
 import hashlib
 from datetime import datetime, timedelta
 from typing import Any
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from baymax.core.adapters.protocol import ToolContext
 from baymax.core.contracts import ActionLogEntry, ErrorType, ToolCallResult
@@ -31,7 +30,7 @@ from baymax.real_tools.base import (
     call_idempotency_key,
     path_segment,
 )
-from baymax.real_tools.config import CalendarConfig
+from baymax.real_tools.config import CalendarConfig, is_iana_zone
 from baymax.real_tools.credentials import AccessTokenProvider
 from baymax.real_tools.transport import HttpTransport
 
@@ -55,11 +54,23 @@ def salted_event_id(event_id: str, attempt: int) -> str:
     return f"{event_id}r{attempt}"
 
 
-def _check_zone(name: str) -> None:
-    try:
-        ZoneInfo(name)
-    except (ZoneInfoNotFoundError, ValueError, OSError):
-        raise argument_failure("time_zone is not a known IANA zone") from None
+def resolve_time_zone(args: dict[str, Any], ctx: ToolContext, config: CalendarConfig) -> str:
+    """Owner decision 3: explicit argument, else the user's zone, else the config default.
+
+    Every candidate is checked with stdlib `zoneinfo`; an unknown name is an argument error,
+    and so is having no zone at all. The value is never echoed in the error.
+    """
+    if "time_zone" in args:
+        zone, origin = args["time_zone"], "time_zone"
+    elif ctx.user_time_zone:
+        zone, origin = ctx.user_time_zone, "user time zone"
+    elif config.default_time_zone:
+        zone, origin = config.default_time_zone, "default time zone"
+    else:
+        raise argument_failure("no time_zone given and no user or default time zone set")
+    if not isinstance(zone, str) or not is_iana_zone(zone):
+        raise argument_failure(f"{origin} is not a known IANA zone")
+    return zone
 
 
 def _parse(value: str) -> datetime:
@@ -85,6 +96,7 @@ class _CalendarAdapter(RealToolAdapter):
     ) -> None:
         super().__init__(name, timeout_s=timeout_s, idempotent=idempotent)
         self._google = GoogleClient(transport, auth)
+        self._config = config
         self._calendar = path_segment(config.calendar_id)
 
     @property
@@ -112,8 +124,7 @@ class CalendarCreateEvent(_CalendarAdapter):
 
     async def _execute(self, args: dict[str, Any], ctx: ToolContext) -> ToolCallResult:
         start = _parse(args["start"])
-        zone = args["time_zone"]
-        _check_zone(zone)
+        zone = resolve_time_zone(args, ctx, self._config)
         end = start + timedelta(minutes=args["duration_minutes"])
         primary_id = calendar_event_id(call_idempotency_key(self.name, args))
         body = {
@@ -175,8 +186,10 @@ class CalendarUpdateEvent(_CalendarAdapter):
         event_id: str = args["event_id"]
         if not any(k in args for k in ("title", "start", "time_zone", "duration_minutes")):
             raise argument_failure("no fields to update")
-        if "time_zone" in args:
-            _check_zone(args["time_zone"])
+        # A new start or zone needs a zone: argument, else user, else config default.
+        zone: str | None = None
+        if "start" in args or "time_zone" in args:
+            zone = resolve_time_zone(args, ctx, self._config)
         url = self._event_url(event_id)
         got = await self._google.call("GET", url)
         self._google.check(PROVIDER, got)
@@ -187,24 +200,27 @@ class CalendarUpdateEvent(_CalendarAdapter):
         if "title" in args:
             patch["summary"] = args["title"]
             before["summary"] = prior.get("summary")
-        if "start" in args or "duration_minutes" in args:
-            patch["start"], patch["end"] = self._new_times(args, prior)
+        if any(k in args for k in ("start", "duration_minutes", "time_zone")):
+            patch["start"], patch["end"] = self._new_times(args, prior, zone)
             before["start"], before["end"] = prior.get("start"), prior.get("end")
         resp = await self._google.call("PATCH", url, query=_NO_NOTIFY, body=patch)
         self._google.check(PROVIDER, resp)
         return self._ok({"event_id": event_id, "prior": before}, event_id)
 
     @staticmethod
-    def _new_times(args: dict[str, Any], prior: dict[str, Any]) -> tuple[dict, dict]:
+    def _new_times(
+        args: dict[str, Any], prior: dict[str, Any], zone: str | None
+    ) -> tuple[dict, dict]:
         old_start = prior.get("start") or {}
         old_end = prior.get("end") or {}
-        zone = args.get("time_zone") or old_start.get("timeZone") or old_end.get("timeZone")
+        # Duration-only change: keep the event's own zone.
+        zone = zone or old_start.get("timeZone") or old_end.get("timeZone")
         if "start" in args:
             start = _parse(args["start"])
             start_text = args["start"]
         else:
             if "dateTime" not in old_start:
-                raise argument_failure("event is all-day; give start and time_zone")
+                raise argument_failure("event is all-day; give start")
             start = _parse(old_start["dateTime"])
             start_text = old_start["dateTime"]
         if "duration_minutes" in args:

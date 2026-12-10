@@ -314,10 +314,77 @@ async def test_update_missing_event_and_no_fields():
     assert empty.error_type == ErrorType.ARGUMENT_TYPE_ERROR
 
 
-async def test_update_start_without_zone_rejected_by_schema():
+async def test_update_start_without_zone_uses_user_zone():
+    tool, t, _ = make(CalendarUpdateEvent, resp(200, PRIOR_EVENT), resp(200, {}))
+    ctx = ToolContext(trace_id="t", user_time_zone="America/New_York")
+    result = await tool.execute({"event_id": "ev1", "start": "2026-12-15T09:00:00-05:00"}, ctx)
+    assert result.success
+    assert t.requests[1].json["start"] == {
+        "dateTime": "2026-12-15T09:00:00-05:00",
+        "timeZone": "America/New_York",
+    }
+
+
+async def test_update_start_with_no_zone_anywhere_is_rejected_before_any_request():
     tool, t, _ = make(CalendarUpdateEvent)
     result = await tool.execute({"event_id": "e", "start": "2026-12-15T09:00:00+00:00"}, CTX)
     assert result.error_type == ErrorType.ARGUMENT_TYPE_ERROR and t.requests == []
+
+
+async def test_update_duration_only_needs_no_zone():
+    tool, t, _ = make(CalendarUpdateEvent, resp(200, PRIOR_EVENT), resp(200, {}))
+    result = await tool.execute({"event_id": "ev1", "duration_minutes": 15}, CTX)
+    assert result.success
+    assert t.requests[1].json["start"]["timeZone"] == "Europe/London"  # the event's own zone
+
+
+# ---- time zone resolution (owner decision 3) --------------------------
+
+NO_ZONE_ARGS = {k: v for k, v in CREATE_ARGS.items() if k != "time_zone"}
+
+
+@pytest.mark.parametrize(
+    ("args", "user_zone", "default_zone", "expected"),
+    [
+        (CREATE_ARGS, "Asia/Tokyo", "America/Chicago", "Europe/London"),  # explicit wins
+        (NO_ZONE_ARGS, "Asia/Tokyo", "America/Chicago", "Asia/Tokyo"),  # then the user's
+        (NO_ZONE_ARGS, None, "America/Chicago", "America/Chicago"),  # then config
+    ],
+)
+async def test_create_time_zone_resolution_order(args, user_zone, default_zone, expected):
+    t = FakeTransport(resp(200, {}))
+    config = CalendarConfig(calendar_id="me@example.com", default_time_zone=default_zone)
+    tool = CalendarCreateEvent(t, FakeAuth(), config)
+    result = await tool.execute(dict(args), ToolContext(trace_id="t", user_time_zone=user_zone))
+    assert result.success
+    body = t.requests[0].json
+    assert body["start"]["timeZone"] == body["end"]["timeZone"] == expected
+
+
+async def test_create_with_no_zone_anywhere_is_argument_error():
+    tool, t, _ = make(CalendarCreateEvent)
+    result = await tool.execute(dict(NO_ZONE_ARGS), CTX)
+    assert result.error_type == ErrorType.ARGUMENT_TYPE_ERROR and t.requests == []
+    assert "time_zone" in (result.error or "")
+
+
+@pytest.mark.parametrize("bad", ["Mars/Base", "BST", "UTC+1", "../etc/passwd", ""])
+async def test_unknown_zone_from_args_or_context_is_argument_error(bad):
+    tool, t, _ = make(CalendarCreateEvent)
+    from_args = await tool.execute({**CREATE_ARGS, "time_zone": bad}, CTX)
+    from_ctx = await tool.execute(
+        dict(NO_ZONE_ARGS), ToolContext(trace_id="t", user_time_zone=bad or "Nowhere/Zone")
+    )
+    assert from_args.error_type == from_ctx.error_type == ErrorType.ARGUMENT_TYPE_ERROR
+    assert t.requests == []
+    if bad:
+        assert bad not in (from_args.error or "")  # the value is never echoed
+
+
+def test_config_rejects_unknown_default_zone():
+    with pytest.raises(ValueError):
+        CalendarConfig(default_time_zone="Mars/Base")
+    assert CalendarConfig(default_time_zone="Europe/London").default_time_zone == "Europe/London"
 
 
 async def test_update_409_and_timeout():

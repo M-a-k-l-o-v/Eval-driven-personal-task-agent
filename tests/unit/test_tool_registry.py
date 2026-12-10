@@ -157,15 +157,14 @@ def test_v2_create_event_accepts_offset_datetime_and_rejects_naive() -> None:
     assert list(v.iter_errors({**good, "start": "2026-12-14"}))
     assert list(v.iter_errors({**good, "duration_minutes": 0}))
     missing_tz = {k: val for k, val in good.items() if k != "time_zone"}
-    assert list(v.iter_errors(missing_tz))
+    assert not list(v.iter_errors(missing_tz))  # optional: defaults to the user's zone
 
 
-def test_v2_update_event_start_needs_time_zone() -> None:
+def test_v2_update_event_start_without_time_zone_is_valid() -> None:
     v = _validator("calendar.update_event")
     assert not list(v.iter_errors({"event_id": "e1", "title": "x"}))
-    assert list(v.iter_errors({"event_id": "e1", "start": "2026-12-14T15:00:00+00:00"}))
-    ok = {"event_id": "e1", "start": "2026-12-14T15:00:00+00:00", "time_zone": "Europe/London"}
-    assert not list(v.iter_errors(ok))
+    assert not list(v.iter_errors({"event_id": "e1", "start": "2026-12-14T15:00:00+00:00"}))
+    assert "dependentRequired" not in TOOL_CONTRACT_V2["calendar.update_event"]
 
 
 def test_v2_due_date_is_iso_date() -> None:

@@ -127,7 +127,13 @@ _START = {
     "pattern": _RFC3339_WITH_OFFSET,
     "description": "RFC 3339 start with UTC offset, e.g. 2026-12-14T15:00:00+00:00",
 }
-_TIME_ZONE = {"type": "string", "description": "IANA time zone, e.g. Europe/London"}
+# Optional everywhere (owner decision 3). The tool adapter falls back to the user's zone
+# (ToolContext.user_time_zone), then the config default. Validated in code with `zoneinfo`.
+_TIME_ZONE = {
+    "type": "string",
+    "description": "IANA time zone, e.g. Europe/London. Only if the user names a zone "
+    "other than their own.",
+}
 _DATE_TIME_FILTER = {"type": "string", "format": "date-time", "pattern": _RFC3339_WITH_OFFSET}
 _DUE_DATE = {
     "type": "string",
@@ -147,7 +153,7 @@ TOOL_CONTRACT_V2: dict[str, dict[str, Any]] = {
             "time_zone": _TIME_ZONE,
             "duration_minutes": {"type": "integer", "minimum": 1},
         },
-        "required": ["title", "start", "time_zone", "duration_minutes"],
+        "required": ["title", "start", "duration_minutes"],
     },
     "calendar.update_event": {
         "type": "object",
@@ -160,7 +166,6 @@ TOOL_CONTRACT_V2: dict[str, dict[str, Any]] = {
             "duration_minutes": {"type": "integer", "minimum": 1},
         },
         "required": ["event_id"],
-        "dependentRequired": {"start": ["time_zone"]},
     },
     "calendar.list_events": {
         "type": "object",
@@ -267,11 +272,14 @@ TOOL_INFO_V1: dict[str, ToolInfo] = {
 }
 
 TOOL_INFO_V2: dict[str, ToolInfo] = {
-    "calendar.create_event": ToolInfo("create", "Create a calendar event."),
+    "calendar.create_event": ToolInfo(
+        "create",
+        "Create a calendar event. `time_zone` defaults to the user's zone.",
+    ),
     "calendar.update_event": ToolInfo(
         "update",
         "Change fields of an existing event. `event_id` comes from `calendar.list_events` "
-        "or an earlier call in the same request. If `start` is given, `time_zone` is required.",
+        "or an earlier call in the same request. `time_zone` defaults to the user's zone.",
     ),
     "calendar.list_events": ToolInfo(
         "read",
