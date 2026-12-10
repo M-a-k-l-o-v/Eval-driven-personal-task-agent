@@ -326,7 +326,7 @@ def _infer_request_type(plan: list[ToolCallStep]) -> RequestType:
         return RequestType.CREATION
     if verb.startswith(("update", "edit")):
         return RequestType.EDIT
-    if verb.startswith("delete"):
+    if verb.startswith(("delete", "trash")):
         return RequestType.DELETE
     return RequestType.VALIDATION
 

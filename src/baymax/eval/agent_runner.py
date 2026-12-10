@@ -15,6 +15,7 @@ from baymax.core.contracts import (
     ToolCallResult,
     ToolCallStep,
 )
+from baymax.core.tools.registry import TOOL_CONTRACT_V1
 from baymax.eval.fake_executor import FakeToolExecutor
 from baymax.eval.runner import ScenarioRunResult
 from baymax.eval.scenario_loader import Scenario
@@ -23,86 +24,8 @@ from baymax.service.inference import InferenceBackend
 from baymax.telemetry.logger import TelemetryLogger
 from baymax.tools.fake_base import FakeToolResult
 
-FAKE_TOOL_SCHEMAS: dict[str, dict[str, Any]] = {
-    "calendar.create_event": {
-        "type": "object",
-        "additionalProperties": False,
-        "properties": {
-            "title": {"type": "string"},
-            "start_date": {"type": "string"},
-            "start_time": {"type": "string"},
-            "duration_minutes": {"type": "integer", "minimum": 1},
-        },
-        "required": ["title", "start_date", "start_time", "duration_minutes"],
-    },
-    "calendar.update_event": {
-        "type": "object",
-        "additionalProperties": False,
-        "properties": {
-            "event_id": {"type": "string"},
-            "title": {"type": "string"},
-            "start_date": {"type": "string"},
-            "start_time": {"type": "string"},
-            "duration_minutes": {"type": "integer", "minimum": 1},
-        },
-        "required": ["event_id"],
-    },
-    "notion.create_task": {
-        "type": "object",
-        "additionalProperties": False,
-        "properties": {
-            "title": {"type": "string"},
-            "due_date": {"type": "string"},
-            "status": {"type": "string", "enum": ["open", "done"]},
-        },
-        "required": ["title"],
-    },
-    "notion.update_task": {
-        "type": "object",
-        "additionalProperties": False,
-        "properties": {
-            "task_id": {"type": "string"},
-            "title": {"type": "string"},
-            "status": {"type": "string", "enum": ["open", "done"]},
-            "due_date": {"type": "string"},
-        },
-        "required": ["task_id"],
-    },
-    "gmail.create_draft": {
-        "type": "object",
-        "additionalProperties": False,
-        "properties": {
-            "recipient": {"type": "string"},
-            "body": {"type": "string"},
-            "subject": {"type": "string"},
-            "thread_id": {"type": "string"},
-        },
-        "required": ["recipient", "body"],
-    },
-    "gmail.send_email": {
-        "type": "object",
-        "additionalProperties": False,
-        "properties": {
-            "recipient": {"type": "string"},
-            "body": {"type": "string"},
-            "subject": {"type": "string"},
-        },
-        "required": ["recipient", "body"],
-    },
-    "clipboard.read": {
-        "type": "object",
-        "additionalProperties": False,
-        "properties": {},
-    },
-    "clipboard.write": {
-        "type": "object",
-        "additionalProperties": False,
-        "properties": {
-            "text": {"type": "string"},
-        },
-        "required": ["text"],
-    },
-}
+# Re-export of tool-contract/1 (frozen). The registry now lives in baymax.core.tools.registry.
+FAKE_TOOL_SCHEMAS: dict[str, dict[str, Any]] = TOOL_CONTRACT_V1
 
 
 class ScenarioFakeDispatcher:

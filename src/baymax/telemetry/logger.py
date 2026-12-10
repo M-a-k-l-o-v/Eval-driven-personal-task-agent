@@ -9,8 +9,11 @@ one request. Cost is tracked separately per `cost_usd` increments.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
+import os
+import re
 import sys
 import uuid
 from contextlib import contextmanager
@@ -22,16 +25,89 @@ from typing import Any, Iterator
 # Per ADR 0002 §6 — environment-based auth requires that tokens never appear in traces.
 _REDACT_PATTERNS = ("token", "api_key", "apikey", "password", "secret", "authorization")
 
+# Content redaction (real tool adapters, tool-contract/2). Personal content from
+# Gmail, Notion, Calendar, contacts and the clipboard must not land in traces.
+# Matched on the exact key name (case-insensitive) at any depth. Values are
+# replaced by a short marker with length and an 8-hex sha256 prefix, so two
+# traces can still be compared for "same value" without storing it.
+_CONTENT_KEYS = frozenset(
+    {
+        "body",
+        "text",
+        "content",
+        "snippet",
+        "subject",
+        "title",
+        "query",
+        "name",
+        "recipient",
+        "recipients",
+        "email",
+        "emails",
+        "email_address",
+        "more_names",
+        "candidates",
+        "prior",
+        "prior_text",
+        "properties",
+        "comments",
+        "paragraphs",
+        "user_input",
+        "request_text",
+        "response_text",
+        "message",
+        "question",
+        "reason",
+    }
+)
+# An email address anywhere in a string value is masked too.
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+# Local debugging only: set BAYMAX_TRACE_FULL_CONTENT=1 to keep content.
+# Credentials (_REDACT_PATTERNS) are redacted regardless.
+_FULL_CONTENT_ENV = "BAYMAX_TRACE_FULL_CONTENT"
 
-def _redact(obj: Any) -> Any:
-    """Recursively redact sensitive fields from a structured event."""
+
+def _full_content() -> bool:
+    return os.environ.get(_FULL_CONTENT_ENV) == "1"
+
+
+def _is_credential_key(key: str, value: Any) -> bool:
+    k = key.lower()
+    # Token COUNTS (input_tokens, output_tokens) are metrics, not credentials.
+    if k.endswith("tokens") and isinstance(value, int):
+        return False
+    return any(p in k for p in _REDACT_PATTERNS)
+
+
+def _content_marker(value: Any) -> str:
+    if isinstance(value, str):
+        digest = hashlib.sha256(value.encode("utf-8")).hexdigest()[:8]
+        return f"<content len={len(value)} sha256={digest}>"
+    return f"<content type={type(value).__name__}>"
+
+
+def _mask_emails(value: str) -> str:
+    return _EMAIL_RE.sub("<email>", value)
+
+
+def _redact(obj: Any, *, full_content: bool | None = None) -> Any:
+    """Recursively redact credentials and personal content from a structured event."""
+    keep = _full_content() if full_content is None else full_content
     if isinstance(obj, dict):
-        return {
-            k: ("***REDACTED***" if any(p in k.lower() for p in _REDACT_PATTERNS) else _redact(v))
-            for k, v in obj.items()
-        }
+        out: dict[Any, Any] = {}
+        for k, v in obj.items():
+            key = str(k)
+            if _is_credential_key(key, v):
+                out[k] = "***REDACTED***"
+            elif not keep and key.lower() in _CONTENT_KEYS and v is not None:
+                out[k] = _content_marker(v)
+            else:
+                out[k] = _redact(v, full_content=keep)
+        return out
     if isinstance(obj, list):
-        return [_redact(x) for x in obj]
+        return [_redact(x, full_content=keep) for x in obj]
+    if isinstance(obj, str) and not keep:
+        return _mask_emails(obj)
     return obj
 
 
