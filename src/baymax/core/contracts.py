@@ -184,6 +184,9 @@ class ToolCallResult(BaseModel):
     retryable: bool = False
     retry_after_s: float | None = None  # provider hint (Retry-After), if any
     external_id: str | None = None  # id in the provider (Notion page id, event id, ...)
+    # True when a create found its record already present (a live read-back confirmed it),
+    # so nothing new was made. The model can tell the user "that was already there".
+    already_existed: bool = False
     tool_contract_version: str | None = None
     # Set when the verification gate (ADR 0009) blocked execution.
     requires_confirmation: bool = False

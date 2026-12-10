@@ -95,16 +95,79 @@ async def test_retried_insert_reuses_the_same_event_id_and_409_is_success():
     first = await tool.execute(dict(CREATE_ARGS), CTX)
     assert first.error_type == ErrorType.TOOL_TIMEOUT and first.retryable
     second = await tool.execute(dict(CREATE_ARGS), CTX)  # what the dispatcher retry does
-    assert second.success and second.data["deduplicated"] is True
+    assert second.success and second.already_existed is True
+    assert second.data == {"event_id": second.external_id}
     ids = {r.json["id"] for r in t.requests if r.method == "POST"}
     assert len(ids) == 1 and second.external_id in ids
     assert t.requests[-1].method == "GET" and t.requests[-1].url == f"{EVENTS}/{second.external_id}"
 
 
-async def test_409_on_cancelled_event_is_conflict():
-    tool, _, _ = make(CalendarCreateEvent, resp(409), resp(200, {"status": "cancelled"}))
+async def test_fresh_insert_does_not_claim_already_existed():
+    tool, _, _ = make(CalendarCreateEvent, resp(200, {}))
+    result = await tool.execute(dict(CREATE_ARGS), CTX)
+    assert result.success and result.already_existed is False
+
+
+@pytest.mark.parametrize(
+    "readback", [resp(200, {"status": "cancelled"}), resp(404), resp(410)], ids=str
+)
+async def test_409_on_burned_id_reinserts_with_salted_id_as_normal_create(readback):
+    tool, t, _ = make(CalendarCreateEvent, resp(409), readback, resp(200, {}))
+    result = await tool.execute(dict(CREATE_ARGS), CTX)
+    first_post, get, second_post = t.requests
+    primary = first_post.json["id"]
+    assert (get.method, get.url) == ("GET", f"{EVENTS}/{primary}")
+    assert second_post.method == "POST" and second_post.json["id"] == f"{primary}r1"
+    assert {k: v for k, v in second_post.json.items() if k != "id"} == {
+        k: v for k, v in first_post.json.items() if k != "id"
+    }
+    assert re.fullmatch(r"[a-v0-9]{5,1024}", second_post.json["id"])
+    assert result.success and result.already_existed is False
+    assert result.external_id == f"{primary}r1" and result.data == {"event_id": f"{primary}r1"}
+
+
+async def test_retry_after_a_salted_insert_finds_the_salted_event():
+    tool, t, _ = make(
+        CalendarCreateEvent,
+        resp(409),
+        resp(200, {"status": "cancelled"}),  # primary id burned
+        resp(409),
+        resp(200, {"status": "confirmed"}),  # r1 is live: made by the earlier identical call
+    )
+    result = await tool.execute(dict(CREATE_ARGS), CTX)
+    primary = t.requests[0].json["id"]
+    assert result.success and result.already_existed is True
+    assert result.external_id == f"{primary}r1"
+    assert [r.method for r in t.requests] == ["POST", "GET", "POST", "GET"]
+
+
+async def test_all_salted_ids_burned_is_conflict():
+    burned = [resp(409), resp(410)] * 4
+    tool, t, _ = make(CalendarCreateEvent, *burned)
     result = await tool.execute(dict(CREATE_ARGS), CTX)
     assert not result.success and result.error_type == ErrorType.CONFLICT
+    assert result.already_existed is False
+    assert len([r for r in t.requests if r.method == "POST"]) == 4  # primary + r1..r3
+
+
+async def test_409_with_failed_readback_never_claims_already_existed():
+    tool, t, _ = make(CalendarCreateEvent, resp(409), resp(500))
+    result = await tool.execute(dict(CREATE_ARGS), CTX)
+    assert not result.success and result.already_existed is False
+    assert result.error_type == ErrorType.TOOL_EXECUTION_ERROR
+    assert len(t.requests) == 2  # no second insert after an unknown read-back
+
+
+async def test_undo_of_already_existed_event_does_not_delete_it():
+    tool, t, _ = make(CalendarCreateEvent)
+    found = entry(
+        "calendar.create_event",
+        CREATE_ARGS,
+        ToolCallResult(success=True, tool="x", external_id="abc", already_existed=True),
+    )
+    out = await tool.undo(found)
+    assert not out.success and "not deleted" in (out.error or "")
+    assert t.requests == []
 
 
 async def test_event_id_does_not_depend_on_the_trace_id():

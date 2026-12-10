@@ -4,7 +4,13 @@ Facts relied on (verify against Google Calendar API v3 docs, not checked offline
 - a client-chosen event `id` must use base32hex characters (a-v, 0-9), length 5-1024;
   inserting an existing id returns 409, which is what makes insert deduplicable;
 - an id of a deleted event stays reserved, so 409 can also mean "cancelled event";
+  a GET of such an id returns either 200 with `status: "cancelled"` or 404/410;
 - DELETE of an already-deleted event returns 410 Gone.
+
+Insert on 409 (owner decision 2): always read the id back. Live event: success with
+`already_existed=True`. Cancelled / 404 / 410: the id is burned, so insert again under the
+next salted id (`<id>r1`, `<id>r2`, ...; `r` and digits are base32hex, `-` is not). A primary
+id is exactly 32 characters, so a salted id can never collide with another call's primary id.
 """
 
 from __future__ import annotations
@@ -33,6 +39,8 @@ CALENDAR_BASE = "https://www.googleapis.com/calendar/v3"
 PROVIDER = "google calendar"
 MAX_LIST_RESULTS = 20
 MAX_WINDOW = timedelta(days=31)
+# Salted re-inserts after a burned id: <id>r1 .. <id>r3. Past that, give up with CONFLICT.
+MAX_REINSERTS = 3
 _NO_NOTIFY = {"sendUpdates": "none"}
 
 
@@ -40,6 +48,11 @@ def calendar_event_id(idempotency_key: str) -> str:
     """Event id from the idempotency key: base32hex, lowercase, 32 chars (allowed: 5-1024)."""
     digest = hashlib.sha256(idempotency_key.encode()).digest()
     return base64.b32hexencode(digest).decode().lower().rstrip("=")[:32]
+
+
+def salted_event_id(event_id: str, attempt: int) -> str:
+    """The deterministic replacement for a burned id: `<id>r<attempt>` (base32hex chars)."""
+    return f"{event_id}r{attempt}"
 
 
 def _check_zone(name: str) -> None:
@@ -102,27 +115,44 @@ class CalendarCreateEvent(_CalendarAdapter):
         zone = args["time_zone"]
         _check_zone(zone)
         end = start + timedelta(minutes=args["duration_minutes"])
-        event_id = calendar_event_id(call_idempotency_key(self.name, args))
+        primary_id = calendar_event_id(call_idempotency_key(self.name, args))
         body = {
-            "id": event_id,
             "summary": args["title"],
             "start": {"dateTime": args["start"], "timeZone": zone},
             "end": {"dateTime": end.isoformat(), "timeZone": zone},
         }
-        resp = await self._google.call("POST", self._events_url, query=_NO_NOTIFY, body=body)
-        if resp.status == 409:
-            # Same id already exists: our own earlier insert, unless that event was deleted.
-            existing = await self._google.call("GET", self._event_url(event_id))
-            if existing.status == 200 and _status_of(existing.json) != "cancelled":
-                return self._ok({"event_id": event_id, "deduplicated": True}, event_id)
-            raise ToolFailure("event id already used by a deleted event", ErrorType.CONFLICT)
-        self._google.check(PROVIDER, resp, ok=(200, 201))
-        return self._ok({"event_id": event_id}, event_id)
+        for attempt in range(MAX_REINSERTS + 1):
+            event_id = primary_id if attempt == 0 else salted_event_id(primary_id, attempt)
+            resp = await self._google.call(
+                "POST", self._events_url, query=_NO_NOTIFY, body={"id": event_id, **body}
+            )
+            if resp.status != 409:
+                self._google.check(PROVIDER, resp, ok=(200, 201))
+                return self._ok({"event_id": event_id}, event_id)
+            if await self._is_live(event_id):
+                # Read back and live: an earlier identical call made it. Never claimed
+                # without this read-back.
+                result = self._ok({"event_id": event_id}, event_id)
+                return result.model_copy(update={"already_existed": True})
+            # Burned id (deleted event): try the next salted id.
+        raise ToolFailure("every candidate event id is burned", ErrorType.CONFLICT)
+
+    async def _is_live(self, event_id: str) -> bool:
+        """Read-back after a 409. True: live event. False: cancelled or gone (id burned)."""
+        got = await self._google.call("GET", self._event_url(event_id))
+        if got.status in (404, 410):
+            return False
+        self._google.check(PROVIDER, got)
+        return _status_of(got.json) != "cancelled"
 
     async def _undo(self, entry: ActionLogEntry) -> None:
         event_id = entry.result.external_id
         if not event_id:
             raise ToolFailure("no event id to delete", ErrorType.ARGUMENT_TYPE_ERROR)
+        if entry.result.already_existed:
+            # DECISION: this call did not create the event (or cannot prove it did), so undo
+            # does not delete it. Reported as an undo failure so the user is told.
+            raise ToolFailure("event existed before this call; not deleted", ErrorType.CONFLICT)
         resp = await self._google.call("DELETE", self._event_url(event_id), query=_NO_NOTIFY)
         # 404/410: already gone, which is the state undo wants.
         self._google.check(PROVIDER, resp, ok=(200, 204, 404, 410))
