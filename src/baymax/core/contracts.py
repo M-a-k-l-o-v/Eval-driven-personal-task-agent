@@ -137,6 +137,10 @@ class ErrorType(str, Enum):
     INFERENCE_TIMEOUT = "inference_timeout"  # LLM API exceeded timeout
     # Backend failure (retry exhausted OR non-retriable) — see ADR 0011 §E2.
     BACKEND_ERROR = "backend_error"
+    # Added with tool-contract/2 (real tool adapters). Old members above are unchanged.
+    RATE_LIMITED = "rate_limited"  # 429, or 403 with a quota hint
+    NOT_FOUND = "not_found"  # 404: the target id does not exist
+    CONFLICT = "conflict"  # 409/412: the target changed or already exists
 
     # ----- Model-self-reported signals (measurable capabilities) -----
     AMBIGUOUS_REQUEST = "ambiguous_request"  # model recognised intent ambiguity
@@ -154,9 +158,17 @@ class ToolCallStep(BaseModel):
     # Keeps the plan pure and deterministic.
 
 
+# Version string stamped on results produced through the tool-adapter dispatcher.
+TOOL_CONTRACT_VERSION = "tool-contract/2"
+
+
 class ToolCallResult(BaseModel):
     """Result of one tool execution. Mirrors fake_base.FakeToolResult intentionally
-    so the agent can consume both fake and (future) real adapter outputs uniformly."""
+    so the agent can consume both fake and (future) real tool adapter outputs uniformly.
+
+    The fields after `data` are additive (tool-contract/2) and all optional, so
+    results from the fake tool adapters stay valid unchanged.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
@@ -164,6 +176,36 @@ class ToolCallResult(BaseModel):
     tool: str
     error: str | None = None
     data: dict[str, Any] = Field(default_factory=dict)
+
+    # ----- tool-contract/2 additions (all optional) -----
+    error_type: ErrorType | None = None
+    # True means "transient failure". Whether a retry is SAFE is decided
+    # separately by `should_retry` (reads and deduplicable writes only).
+    retryable: bool = False
+    retry_after_s: float | None = None  # provider hint (Retry-After), if any
+    external_id: str | None = None  # id in the provider (Notion page id, event id, ...)
+    # True when a create found its record already present (a live read-back confirmed it),
+    # so nothing new was made. The model can tell the user "that was already there".
+    already_existed: bool = False
+    tool_contract_version: str | None = None
+    # Set when the verification gate (ADR 0009) blocked execution.
+    requires_confirmation: bool = False
+    confirmation_summary: str | None = None
+    # Why confirmation is needed, worded for the user-facing reply (e.g. "this can't be undone").
+    confirmation_reason: str | None = None
+    # confirmation_digest(tool, args) of the blocked call: send it back as
+    # ToolContext.confirmation_token to run exactly that call (owner decision 10).
+    confirmation_digest: str | None = None
+
+
+class UndoResult(BaseModel):
+    """Result of undoing one action-log entry (ADR 0009)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    success: bool
+    tool: str
+    error: str | None = None
 
 
 class ActionLogEntry(BaseModel):

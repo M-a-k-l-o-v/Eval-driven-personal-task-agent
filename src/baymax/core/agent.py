@@ -234,6 +234,22 @@ class Agent:
                     completed_at = datetime.now(timezone.utc)
                     trace.cost.add_tool_call()
 
+                    # Confirmation gate (ADR 0009, owner decision 9): the dispatcher did
+                    # NOT run the call, so it is not logged as attempted. Ask the user.
+                    if response_type_for_result(result) == ResponseType.CLARIFICATION:
+                        task.response_text = confirmation_question(result)
+                        task.response_type = ResponseType.CLARIFICATION
+                        task.completion_status = CompletionStatus.CLARIFICATION_PENDING
+                        task.completed_at = datetime.now(timezone.utc)
+                        self._telemetry.event(
+                            trace,
+                            "confirmation_requested",
+                            step_index=step_idx,
+                            tool=step.tool,
+                            confirmation_digest=result.confirmation_digest,
+                        )
+                        return task.to_agent_response()
+
                     entry = ActionLogEntry(
                         step=step,
                         result=result,
@@ -299,6 +315,24 @@ class Agent:
 
             self._telemetry.event(trace, "request_completed_successfully")
             return task.to_agent_response()
+
+
+def response_type_for_result(result: ToolCallResult) -> ResponseType | None:
+    """Response type a single tool result forces on the request, if any.
+
+    A result blocked by the confirmation gate (`requires_confirmation=True`) is a
+    CLARIFICATION: the user must confirm before the call runs. Anything else leaves the
+    decision to the normal loop (None).
+    """
+    if result.requires_confirmation:
+        return ResponseType.CLARIFICATION
+    return None
+
+
+def confirmation_question(result: ToolCallResult) -> str:
+    """The question shown to the user when the gate blocks a call."""
+    summary = result.confirmation_summary or result.tool
+    return f"Please confirm before I go ahead: {summary}. Shall I proceed?"
 
 
 def _render_action_log_summary(task: TaskFile) -> str:

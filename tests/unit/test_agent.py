@@ -9,8 +9,13 @@ from dataclasses import dataclass
 
 import pytest
 
-from baymax.core.agent import Agent, AgentConfig
-from baymax.core.contracts import ToolCallResult, ToolCallStep
+from baymax.core.agent import (
+    Agent,
+    AgentConfig,
+    confirmation_question,
+    response_type_for_result,
+)
+from baymax.core.contracts import ResponseType, ToolCallResult, ToolCallStep
 from baymax.service.inference import (
     InferenceBackend,
     InterpretRequest,
@@ -191,3 +196,62 @@ async def test_agent_multi_tool_plan_executes_in_order():
     )
     assert call_order == ["clipboard.read", "notion.create_task"]
     assert len(response.tool_calls) == 2
+
+
+# ---- confirmation gate -> CLARIFICATION (owner decision 9) -------------------
+
+
+def _gated(tool: str) -> ToolCallResult:
+    return ToolCallResult(
+        success=False,
+        tool=tool,
+        error="confirmation required before this action",
+        requires_confirmation=True,
+        confirmation_summary=f"Delete calendar event ev1 ({tool})",
+    )
+
+
+def test_response_type_for_result_maps_gated_to_clarification():
+    assert response_type_for_result(_gated("calendar.delete_event")) == ResponseType.CLARIFICATION
+    assert response_type_for_result(ToolCallResult(success=True, tool="a.b")) is None
+    plain_failure = ToolCallResult(success=False, tool="a.b", error="boom")
+    assert response_type_for_result(plain_failure) is None
+    assert "Delete calendar event ev1" in confirmation_question(_gated("calendar.delete_event"))
+
+
+@pytest.mark.asyncio
+async def test_agent_gated_step_becomes_clarification_without_retry():
+    backend = FakeBackend(
+        plan_response=PlanResult(
+            plan=[
+                ToolCallStep(tool="calendar.list_events", arguments={}),
+                ToolCallStep(tool="calendar.delete_event", arguments={"event_id": "ev1"}),
+                ToolCallStep(tool="notion.create_task", arguments={"title": "never runs"}),
+            ],
+            intent_unclear=False,
+            request_type=None,
+            request_complexity=None,
+            clarification_question=None,
+            refusal_reason=None,
+        )
+    )
+    calls: list[str] = []
+
+    async def gating_dispatcher(step: ToolCallStep) -> ToolCallResult:
+        calls.append(step.tool)
+        if step.tool == "calendar.delete_event":
+            return _gated(step.tool)
+        return ToolCallResult(success=True, tool=step.tool)
+
+    agent = Agent(
+        inference=backend, dispatcher=gating_dispatcher, config=AgentConfig(max_retries_per_step=3)
+    )
+    response = await agent.handle_request(
+        user_input="delete my dentist event",
+        available_tools=["calendar.list_events", "calendar.delete_event", "notion.create_task"],
+    )
+    assert response.decision_type == "clarify"
+    assert calls == ["calendar.list_events", "calendar.delete_event"]  # no retry, no later step
+    # Only the executed read is an attempted call; the gated delete did not run.
+    assert [c.tool for c in response.tool_calls] == ["calendar.list_events"]
+    assert "Delete calendar event ev1" in (response.message or "")
