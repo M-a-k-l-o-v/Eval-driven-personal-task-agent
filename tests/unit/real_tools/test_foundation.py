@@ -237,3 +237,23 @@ async def test_urllib_transport_rejects_http_and_maps_timeout(monkeypatch: pytes
     monkeypatch.setattr(transport_mod.urllib.request, "urlopen", boom)
     with pytest.raises(TransportTimeout):
         await UrllibTransport().request("GET", "https://x.test", {})
+
+
+# ---- Google OAuth scopes (owner decisions 5 and 6) -------------------------
+
+
+def test_google_scopes_are_the_least_privilege_set():
+    from baymax.real_tools import credentials
+
+    base = "https://www.googleapis.com/auth/"
+    assert credentials.GOOGLE_SCOPES == {
+        "calendar": (base + "calendar.events.owned",),
+        "gmail": (base + "gmail.compose", base + "gmail.metadata"),
+        "contacts": (base + "contacts.readonly",),
+    }
+    assert len(set(credentials.ALL_GOOGLE_SCOPES)) == 4
+    # No full-mailbox, full-calendar or send-only scopes.
+    for scope in credentials.ALL_GOOGLE_SCOPES:
+        assert not scope.endswith(("/gmail.modify", "/gmail.send", "/calendar", "mail.google.com/"))
+    doc = credentials.__doc__ or ""
+    assert '"restricted" scopes' in doc and "expire after 7 days" in doc

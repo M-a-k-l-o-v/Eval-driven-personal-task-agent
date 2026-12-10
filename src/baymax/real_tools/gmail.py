@@ -4,7 +4,10 @@ Facts relied on (verify against Gmail API / People API docs, not checked offline
 - `POST users/me/drafts` takes `{"message": {"raw": <base64url RFC 2822>, "threadId": ...}}`
   and returns the draft `id`; `DELETE users/me/drafts/{id}` returns 204;
 - `GET users/me/threads/{id}?format=metadata&metadataHeaders=...` returns `messages[]`
-  each with `payload.headers[]`;
+  each with `payload.headers[]`, and is allowed under the `gmail.metadata` scope (headers
+  only, never bodies; owner decision 5). The model gives a thread id, so the original
+  message is the last message of that thread, read with `format=metadata` and
+  `metadataHeaders=Message-ID,Subject,References` (one repeated query parameter each);
 - Gmail threads a reply only if `threadId` is set, `In-Reply-To`/`References` match and the
   subject matches;
 - `GET people:searchContacts` needs a warm-up request with an empty query before the first
@@ -95,11 +98,12 @@ class GmailCreateDraft(RealToolAdapter):
 
     async def _original(self, thread_id: str) -> tuple[str, str, str | None]:
         """(Message-ID, References, Subject) of the last message in the thread."""
+        # Headers only (gmail.metadata scope): never the message body.
         query = [
             ("format", "metadata"),
             ("metadataHeaders", "Message-ID"),
-            ("metadataHeaders", "References"),
             ("metadataHeaders", "Subject"),
+            ("metadataHeaders", "References"),
         ]
         resp = await self._google.call(
             "GET", f"{GMAIL_BASE}/threads/{path_segment(thread_id)}", query=query

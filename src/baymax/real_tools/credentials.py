@@ -6,6 +6,11 @@
 
 Secrets never appear in exception messages: errors name the KEY, never the value, and
 never include command stderr.
+
+Google OAuth scopes (`GOOGLE_SCOPES`) are the ones to request when minting the refresh
+token; the tool adapters never ask for more.
+gmail.compose and gmail.metadata are Google "restricted" scopes; an OAuth app in Testing
+status gets refresh tokens that expire after 7 days.
 """
 
 from __future__ import annotations
@@ -29,6 +34,21 @@ KEY_GOOGLE_CLIENT_ID = "google_client_id"
 KEY_GOOGLE_CLIENT_SECRET = "google_client_secret"
 KEY_GOOGLE_REFRESH_TOKEN = "google_refresh_token"
 KEY_NOTION_TOKEN = "notion_token"
+
+# Owner decision 6: least-privilege scopes per Google API used by the tool adapters.
+# - calendar.events.owned: events on calendars the user owns (insert/patch/delete/list).
+# - gmail.compose: create/delete drafts (send stays disabled in tool-contract/2).
+# - gmail.metadata: headers only, no bodies; used to thread a reply (owner decision 5).
+# - contacts.readonly: People API searchContacts for gmail.find_contact.
+GOOGLE_SCOPES: dict[str, tuple[str, ...]] = {
+    "calendar": ("https://www.googleapis.com/auth/calendar.events.owned",),
+    "gmail": (
+        "https://www.googleapis.com/auth/gmail.compose",
+        "https://www.googleapis.com/auth/gmail.metadata",
+    ),
+    "contacts": ("https://www.googleapis.com/auth/contacts.readonly",),
+}
+ALL_GOOGLE_SCOPES: tuple[str, ...] = tuple(s for group in GOOGLE_SCOPES.values() for s in group)
 
 _KEYCHAIN_NOT_FOUND = 44  # `security` exit code for "item could not be found"
 

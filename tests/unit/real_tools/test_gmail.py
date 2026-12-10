@@ -82,13 +82,14 @@ async def test_create_draft_reply_threads_with_original_message_id():
     assert (get.method, get.url) == (
         "GET",
         f"{GMAIL}/threads/th%2F1?format=metadata&metadataHeaders=Message-ID"
-        "&metadataHeaders=References&metadataHeaders=Subject",
+        "&metadataHeaders=Subject&metadataHeaders=References",
     )
     assert post.json["message"]["threadId"] == "th/1"
     msg = decode(post.json["message"]["raw"])
     assert msg["In-Reply-To"] == "<last@x>"
     assert msg["References"] == "<old@x> <last@x>"
     assert msg["Subject"] == "Re: Plans"
+    assert "format=full" not in get.url and "format=raw" not in get.url  # never the body
 
 
 async def test_reply_without_message_id_fails_before_creating():
