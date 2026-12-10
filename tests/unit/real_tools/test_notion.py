@@ -120,7 +120,7 @@ async def test_create_timeout_and_missing_credential():
     assert result.error_type == ErrorType.AUTH_ERROR and t.requests == []
 
 
-async def test_create_undo_archives_page():
+async def test_create_undo_trashes_page_with_in_trash():
     tool, t = make(NotionCreateTask, resp(200, {}), resp(404))
     done = entry(
         "notion.create_task",
@@ -132,8 +132,9 @@ async def test_create_undo_archives_page():
     assert (r.method, r.url, r.json) == (
         "PATCH",
         "https://api.notion.com/v1/pages/p%2F1",
-        {"archived": True},
+        {"in_trash": True},
     )
+    assert "archived" not in repr([r.json for r in t.requests])
     failed = await tool.undo(done)
     assert not failed.success and failed.error == "notion returned HTTP 404"
 
@@ -261,3 +262,13 @@ async def test_query_timeout_is_retryable_read():
     tool, _ = make(NotionQueryTasks, timeout())
     result = await tool.execute({}, CTX)
     assert (result.error_type, result.retryable) == (ErrorType.TOOL_TIMEOUT, True)
+
+
+async def test_notion_version_header_comes_from_config():
+    cfg = NotionConfig(data_source_id="ds", api_version="2026-03-11")
+    t = FakeTransport(resp(200, {"id": "p"}))
+    await NotionCreateTask(t, DictStore({"notion_token": TOKEN}), cfg).execute({"title": "x"}, CTX)
+    assert t.requests[0].headers["Notion-Version"] == "2026-03-11"
+    assert NotionConfig(data_source_id="ds").api_version == "2025-09-03"
+    with pytest.raises(ValueError):
+        NotionConfig(data_source_id="ds", api_version="latest")

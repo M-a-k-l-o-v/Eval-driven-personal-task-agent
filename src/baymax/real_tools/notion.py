@@ -1,10 +1,13 @@
 """Notion tool adapters (pages in a data source).
 
 Facts relied on (verify against Notion API docs, not checked offline):
-- API version header `Notion-Version: 2025-09-03`; pages are created with parent
-  `{"type": "data_source_id", "data_source_id": ...}`; tasks are queried with
-  `POST /v1/data_sources/{id}/query`;
-- a page is archived with `PATCH /v1/pages/{id}` body `{"archived": true}`;
+- API version header `Notion-Version` from `NotionConfig.api_version` (default 2025-09-03);
+  pages are created with parent `{"type": "data_source_id", "data_source_id": ...}`; tasks
+  are queried with `POST /v1/data_sources/{id}/query`;
+- VERIFIED (developers.notion.com "Trash a page"): a page is trashed with
+  `PATCH /v1/pages/{id}` body `{"in_trash": true}` and restored with `{"in_trash": false}`.
+  `archived` is a deprecated alias before 2026-03-11 and rejected from 2026-03-11, so it is
+  never sent;
 - a page read returns `parent.data_source_id` for pages in a data source.
 
 Notion has no deduplication key, so every write has `idempotent=False` (D1): the
@@ -29,7 +32,6 @@ from baymax.real_tools.credentials import KEY_NOTION_TOKEN, CredentialStore, req
 from baymax.real_tools.transport import HttpResponse, HttpTransport
 
 NOTION_BASE = "https://api.notion.com/v1"
-NOTION_VERSION = "2025-09-03"
 PROVIDER = "notion"
 MAX_QUERY_RESULTS = 20
 
@@ -53,12 +55,17 @@ class _NotionAdapter(RealToolAdapter):
         token = await require_credential(self._credentials, KEY_NOTION_TOKEN)
         headers = {
             "Authorization": f"Bearer {token}",
-            "Notion-Version": NOTION_VERSION,
+            "Notion-Version": self._config.api_version,
             "Accept": "application/json",
         }
         if body is not None:
             headers["Content-Type"] = "application/json"
         return await self._transport.request(method, f"{NOTION_BASE}{path}", headers, body)
+
+    async def _set_trashed(self, page_id: str, trashed: bool) -> None:
+        """Trash or restore a page (`in_trash`, never the deprecated `archived`)."""
+        resp = await self._call("PATCH", f"/pages/{path_segment(page_id)}", {"in_trash": trashed})
+        self._check(resp)
 
     @staticmethod
     def _check(resp: HttpResponse) -> None:
@@ -130,9 +137,8 @@ class NotionCreateTask(_NotionAdapter):
     async def _undo(self, entry: ActionLogEntry) -> None:
         page_id = entry.result.external_id
         if not page_id:
-            raise ToolFailure("no page id to archive", ErrorType.ARGUMENT_TYPE_ERROR)
-        resp = await self._call("PATCH", f"/pages/{path_segment(page_id)}", {"archived": True})
-        self._check(resp)
+            raise ToolFailure("no page id to trash", ErrorType.ARGUMENT_TYPE_ERROR)
+        await self._set_trashed(page_id, True)
 
 
 class NotionUpdateTask(_NotionAdapter):

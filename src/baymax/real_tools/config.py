@@ -20,6 +20,12 @@ def _default_status_map() -> Mapping[str, str]:
     return {"open": "Not started", "done": "Done"}
 
 
+# Notion API version sent as the Notion-Version header (owner decision 7). Kept at
+# 2025-09-03; `archived` is a deprecated alias there and removed in 2026-03-11, so the tool
+# adapters only ever send `in_trash`.
+NOTION_API_VERSION = "2025-09-03"
+
+
 @dataclass(frozen=True)
 class NotionConfig:
     data_source_id: str
@@ -30,10 +36,13 @@ class NotionConfig:
     status_property_type: Literal["status", "select"] = "status"
     # model value (open/done) -> this database's own option name
     status_map: Mapping[str, str] = field(default_factory=_default_status_map)
+    api_version: str = NOTION_API_VERSION
 
     def __post_init__(self) -> None:
         if not self.data_source_id:
             raise ValueError("data_source_id is required")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", self.api_version):
+            raise ValueError("api_version must look like YYYY-MM-DD")
         if set(self.status_map) != {"open", "done"}:
             raise ValueError("status_map must have exactly the keys 'open' and 'done'")
 
