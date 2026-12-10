@@ -9,7 +9,6 @@ the provider name, HTTP status and a short machine code.
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 from collections.abc import Mapping
 from typing import Any
@@ -18,7 +17,12 @@ from urllib.parse import quote, urlencode
 from jsonschema import Draft202012Validator
 
 from baymax.core.adapters.http_errors import map_http_error
-from baymax.core.adapters.protocol import ToolAdapterBase, ToolContext, ToolKind
+from baymax.core.adapters.protocol import (
+    ToolAdapterBase,
+    ToolContext,
+    ToolKind,
+    canonical_arguments,
+)
 from baymax.core.contracts import ActionLogEntry, ErrorType, ToolCallResult, UndoResult
 from baymax.core.tools.registry import TOOL_CONTRACT_V2, TOOL_INFO_V2
 from baymax.real_tools.credentials import AccessTokenProvider, CredentialError
@@ -92,14 +96,15 @@ def notion_error_code(resp: HttpResponse) -> str | None:
     return None
 
 
-def request_idempotency_key(ctx: ToolContext, tool: str, args: Mapping[str, Any]) -> str:
-    """Deterministic key for one logical call: same request + tool + arguments, same key.
+def call_idempotency_key(tool: str, args: Mapping[str, Any]) -> str:
+    """Deterministic key for one logical call: same tool + canonical arguments, same key.
 
-    The core has no explicit idempotency key (see ToolCallStep DECISION), so it is derived
-    from the trace id and the canonical arguments. A dispatcher retry therefore reuses it.
+    DECISION (tool-contract/2, owner decision 1): the key is derived from the tool name and
+    the canonical arguments ONLY, not from the trace id. A dispatcher retry reuses it, and so
+    does the same call in a later request: that later call finds the earlier record (see
+    `calendar.create_event`, which reports it as `already_existed`).
     """
-    canonical = json.dumps(args, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
-    return hashlib.sha256(f"{ctx.trace_id}\x00{tool}\x00{canonical}".encode()).hexdigest()
+    return hashlib.sha256(f"{tool}\x00{canonical_arguments(args)}".encode()).hexdigest()
 
 
 def path_segment(value: str) -> str:

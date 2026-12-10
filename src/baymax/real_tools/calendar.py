@@ -22,8 +22,8 @@ from baymax.real_tools.base import (
     RealToolAdapter,
     ToolFailure,
     argument_failure,
+    call_idempotency_key,
     path_segment,
-    request_idempotency_key,
 )
 from baymax.real_tools.config import CalendarConfig
 from baymax.real_tools.credentials import AccessTokenProvider
@@ -102,7 +102,7 @@ class CalendarCreateEvent(_CalendarAdapter):
         zone = args["time_zone"]
         _check_zone(zone)
         end = start + timedelta(minutes=args["duration_minutes"])
-        event_id = calendar_event_id(request_idempotency_key(ctx, self.name, args))
+        event_id = calendar_event_id(call_idempotency_key(self.name, args))
         body = {
             "id": event_id,
             "summary": args["title"],

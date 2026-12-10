@@ -111,7 +111,7 @@ async def test_only_deduplicable_creates_claim_idempotency(
 async def test_repeated_create_returns_same_id_and_makes_one_record(
     subject: Subject, impl: str, tool: str
 ) -> None:
-    """The same call twice (same tool, arguments, request) is one record, not two."""
+    """The same call twice (same tool and arguments) is one record, not two."""
     args = await valid_args(subject, tool)
     before = subject.count_records(tool)
     first = await subject.call(tool, args)

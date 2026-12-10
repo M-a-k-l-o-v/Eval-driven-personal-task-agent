@@ -8,6 +8,8 @@ no I/O happens here.
 
 from __future__ import annotations
 
+import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal, Protocol, runtime_checkable
@@ -29,6 +31,15 @@ class ToolContext:
     confirmation_token: str | None = None
     # Timezone-aware wall-clock deadline for the whole request; None = no deadline.
     deadline: datetime | None = None
+
+
+def canonical_arguments(args: Mapping[str, Any]) -> str:
+    """Canonical JSON of a call's arguments: sorted keys, no spaces, ASCII only.
+
+    Two argument dicts that differ only in key order give the same text, so anything
+    hashed from it (idempotency key, confirmation digest) ignores key order.
+    """
+    return json.dumps(args, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
 def requires_verification_for(kind: ToolKind, reversible: bool) -> bool:

@@ -107,6 +107,15 @@ async def test_409_on_cancelled_event_is_conflict():
     assert not result.success and result.error_type == ErrorType.CONFLICT
 
 
+async def test_event_id_does_not_depend_on_the_trace_id():
+    """Owner decision 1: the key is (tool name, canonical arguments) only."""
+    tool, t, _ = make(CalendarCreateEvent, resp(200, {}), resp(200, {}))
+    await tool.execute(dict(CREATE_ARGS), ToolContext(trace_id="request-a"))
+    reordered = dict(reversed(list(CREATE_ARGS.items())))
+    await tool.execute(reordered, ToolContext(trace_id="request-b"))
+    assert t.requests[0].json["id"] == t.requests[1].json["id"]
+
+
 async def test_different_args_get_different_ids():
     tool, t, _ = make(CalendarCreateEvent, resp(200, {}), resp(200, {}))
     await tool.execute(dict(CREATE_ARGS), CTX)

@@ -10,7 +10,7 @@ import pytest
 from baymax.core.adapters.protocol import ToolContext
 from baymax.core.contracts import ErrorType
 from baymax.real_tools import transport as transport_mod
-from baymax.real_tools.base import RealToolAdapter, ToolFailure, request_idempotency_key
+from baymax.real_tools.base import RealToolAdapter, ToolFailure, call_idempotency_key
 from baymax.real_tools.config import (
     CalendarConfig,
     ClipboardConfig,
@@ -148,12 +148,10 @@ def test_config_validation():
 
 
 def test_idempotency_key_is_deterministic_and_input_sensitive():
-    a = request_idempotency_key(CTX, "calendar.create_event", {"a": 1, "b": 2})
-    assert a == request_idempotency_key(CTX, "calendar.create_event", {"b": 2, "a": 1})
-    assert a != request_idempotency_key(CTX, "calendar.create_event", {"a": 1, "b": 3})
-    assert a != request_idempotency_key(
-        ToolContext(trace_id="t2"), "calendar.create_event", {"a": 1, "b": 2}
-    )
+    a = call_idempotency_key("calendar.create_event", {"a": 1, "b": 2})
+    assert a == call_idempotency_key("calendar.create_event", {"b": 2, "a": 1})
+    assert a != call_idempotency_key("calendar.create_event", {"a": 1, "b": 3})
+    assert a != call_idempotency_key("notion.create_task", {"a": 1, "b": 2})
 
 
 class _Boom(RealToolAdapter):
