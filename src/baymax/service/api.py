@@ -18,24 +18,31 @@ Environment (per ADR 0011 §B):
     OPENAI_API_KEY        required when backend=openai
     MLX_MODEL_PATH        required when backend=mlx (fallback if registry
                           entry omits adapter_path)
+    BAYMAX_TOOL_BACKEND   fake | real (default: fake). `real` executes plan steps
+                          with the real tool adapters (tool-contract/2); their
+                          non-secret config is read from BAYMAX_* variables (see
+                          .env.example) and secrets from the macOS Keychain.
 """
 
 from __future__ import annotations
 
 import logging
 import os
+import uuid
 from contextlib import asynccontextmanager
-from typing import Any
+from typing import Any, cast
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from baymax.core.agent import Agent
+from baymax.core.adapters.protocol import ToolContext
+from baymax.core.agent import Agent, AgentConfig
 from baymax.core.contracts import AgentResponse
 from baymax.core.dispatcher import FakeAdapterDispatcher
 from baymax.core.exceptions import BackendConfigError, BackendError
 from baymax.service.inference import InferenceBackend, OpenAIBackend
+from baymax.service.tool_backend import RealToolBackend, tool_backend_from_env
 from baymax.telemetry.logger import TelemetryLogger
 
 _logger = logging.getLogger("baymax.api")
@@ -79,6 +86,11 @@ class InvokeRequest(BaseModel):
     tool_schemas: dict[str, dict[str, Any]] = Field(default_factory=dict)
     initial_state: dict[str, Any] = Field(default_factory=dict)
     run_id: str | None = None
+    # Real tool backend only (ignored with BAYMAX_TOOL_BACKEND=fake):
+    # the `confirmation_digest` of a call the user has confirmed (owner decision 10),
+    confirmation_token: str | None = None
+    # and the user's IANA time zone for calendar tools.
+    user_time_zone: str | None = None
 
 
 class HealthResponse(BaseModel):
@@ -103,11 +115,19 @@ class AppState:
     inference: InferenceBackend
     telemetry: TelemetryLogger
     warmed_up: bool
+    # None: BAYMAX_TOOL_BACKEND=fake (FakeAdapterDispatcher per request).
+    real_tools: RealToolBackend | None
 
-    def __init__(self, inference: InferenceBackend, telemetry: TelemetryLogger) -> None:
+    def __init__(
+        self,
+        inference: InferenceBackend,
+        telemetry: TelemetryLogger,
+        real_tools: RealToolBackend | None = None,
+    ) -> None:
         self.inference = inference
         self.telemetry = telemetry
         self.warmed_up = False
+        self.real_tools = real_tools
 
 
 # ---------------------------------------------------------------------------
@@ -123,6 +143,10 @@ async def lifespan(app: FastAPI):
     /health). Any construction / warmup failure raises loudly and uvicorn
     exits before requests are accepted.
     """
+    # Tool backend first: an unknown BAYMAX_TOOL_BACKEND fails before anything is built.
+    tool_backend = tool_backend_from_env()
+    real_tools = RealToolBackend.from_env() if tool_backend == "real" else None
+
     telemetry_path = os.environ.get("BAYMAX_TELEMETRY_PATH", "traces.jsonl")
     telemetry = TelemetryLogger.configure(output_path=telemetry_path)
 
@@ -148,7 +172,14 @@ async def lifespan(app: FastAPI):
         )
 
     inference = BACKENDS[backend_name](model_id)
-    app.state.baymax = AppState(inference=inference, telemetry=telemetry)
+    app.state.baymax = AppState(inference=inference, telemetry=telemetry, real_tools=real_tools)
+    _logger.info(
+        "tool_backend_ready",
+        extra={
+            "tool_backend": tool_backend,
+            "tools": sorted(real_tools.tool_adapters) if real_tools is not None else None,
+        },
+    )
 
     # Warmup — blocks lifespan yield per ADR 0011 §C. Fail loud on any error.
     _logger.info("backend_warmup_start", extra={"backend": backend_name, "model_id": model_id})
@@ -241,8 +272,15 @@ async def invoke(req: InvokeRequest, request: Request) -> AgentResponse:
     Returns AgentResponse on success (200). Backend failures propagate as
     BackendError and are converted to HTTP 500 by the exception handler
     per ADR 0011 §E2. Bad initial_state → 400.
+
+    With BAYMAX_TOOL_BACKEND=real the reply is AgentResponse plus
+    `confirmation_reason` / `confirmation_digest` (see `_invoke_real`).
     """
     state: AppState = request.app.state.baymax
+    if state.real_tools is not None:
+        # FastAPI sends a Response object as-is (response_model is skipped), which lets the
+        # real path add its confirmation fields without changing the AgentResponse shape.
+        return cast(AgentResponse, await _invoke_real(req, state, state.real_tools))
 
     try:
         dispatcher = FakeAdapterDispatcher(initial_state=req.initial_state)
@@ -264,3 +302,65 @@ async def invoke(req: InvokeRequest, request: Request) -> AgentResponse:
         tool_schemas=req.tool_schemas,
         run_id=req.run_id,
     )
+
+
+async def _invoke_real(
+    req: InvokeRequest, state: AppState, real_tools: RealToolBackend
+) -> JSONResponse:
+    """BAYMAX_TOOL_BACKEND=real: run the request against the real tool adapters.
+
+    - Schemas are tool-contract/2 and the meta-tool text is meta-tools/2; the client may
+      not send its own `tool_schemas`, and `initial_state` (fake-only) is rejected.
+    - Every requested tool must have a tool adapter here (else 400, nothing runs).
+    - The agent does not retry steps itself (`max_retries_per_step=0`): the
+      AdapterDispatcher owns retries (D1) and never retries a non-idempotent write.
+    - A step blocked by the confirmation gate ends the request as a clarification. The
+      reply then carries `confirmation_reason` and `confirmation_digest`; the client sends
+      the digest back as `confirmation_token` once the user says yes.
+    """
+    if req.initial_state:
+        raise HTTPException(
+            status_code=400,
+            detail="initial_state is only supported with BAYMAX_TOOL_BACKEND=fake",
+        )
+    if req.tool_schemas:
+        raise HTTPException(
+            status_code=400,
+            detail="tool_schemas are not accepted with BAYMAX_TOOL_BACKEND=real: "
+            "the service uses tool-contract/2",
+        )
+    unavailable = real_tools.unavailable(req.available_tools)
+    if unavailable:
+        raise HTTPException(
+            status_code=400,
+            detail=f"tools not available with the real tool backend: {unavailable}",
+        )
+
+    run_id = req.run_id or f"run_{uuid.uuid4().hex[:8]}"
+    dispatcher = real_tools.dispatcher(
+        ToolContext(
+            trace_id=run_id,
+            user_time_zone=req.user_time_zone,
+            confirmation_token=req.confirmation_token,
+        )
+    )
+    agent = Agent(
+        inference=state.inference,
+        dispatcher=dispatcher,
+        telemetry=state.telemetry,
+        config=AgentConfig(max_retries_per_step=0),
+        meta_tools_version=real_tools.meta_tools_version,
+    )
+    response = await agent.handle_request(
+        user_input=req.user_input,
+        available_tools=req.available_tools,
+        context=req.context,
+        tool_schemas=real_tools.schemas_for(req.available_tools),
+        run_id=run_id,
+    )
+
+    gated = dispatcher.last_gated if response.decision_type == "clarify" else None
+    body = response.model_dump(mode="json")
+    body["confirmation_reason"] = gated.confirmation_reason if gated else None
+    body["confirmation_digest"] = gated.confirmation_digest if gated else None
+    return JSONResponse(status_code=200, content=body)
