@@ -104,9 +104,9 @@ Flags: kind: read; max 20 results.
 
 ### `gmail.find_contact`
 
-Resolve a name to email address candidates. Several candidates means clarify.
+Resolve a name to email address candidates; returns `candidates` (name, email), `more_names` (names only, for the rest) and `total`. Several candidates means clarify.
 
-Flags: kind: read; max 5 candidates.
+Flags: kind: read; max 10 candidates with email; the rest by name only.
 
 | Arg | Type | Required |
 |---|---|---|

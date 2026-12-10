@@ -162,41 +162,47 @@ async def test_undo_deletes_draft_and_missing_is_done():
 PEOPLE = "https://people.googleapis.com/v1/people:searchContacts"
 
 
-async def test_find_contact_warmup_then_search_and_cap():
-    people = [
-        {
-            "person": {
-                "names": [{"displayName": f"Sam {i}"}],
-                "emailAddresses": [{"value": f"s{i}@x.com"}],
-            }
+def _person(name: str, *emails: str) -> dict:
+    return {
+        "person": {
+            "names": [{"displayName": name}],
+            "emailAddresses": [{"value": e} for e in emails],
         }
-        for i in range(4)
-    ]
-    people.append(
-        {
-            "person": {
-                "names": [{"displayName": "Dup"}],
-                "emailAddresses": [
-                    {"value": "S0@x.com"},
-                    {"value": "a@y.com"},
-                    {"value": "b@y.com"},
-                ],
-            }
-        }
-    )
+    }
+
+
+async def test_find_contact_warmup_then_search_and_page_size_30():
+    people = [_person(f"Sam {i}", f"s{i}@x.com") for i in range(4)]
+    people.append(_person("Dup", "S0@x.com", "a@y.com", "b@y.com"))
     tool, t = make(
         GmailFindContact, resp(200, {}), resp(200, {"results": people}), resp(200, {"results": []})
     )
     result = await tool.execute({"name": "Sam"}, CTX)
     warm, search = t.requests
     assert warm.url == f"{PEOPLE}?query=&readMask=names"
-    assert search.url == f"{PEOPLE}?query=Sam&readMask=names%2CemailAddresses&pageSize=5"
+    assert search.url == f"{PEOPLE}?query=Sam&readMask=names%2CemailAddresses&pageSize=30"
     assert all(r.method == "GET" and r.headers == AUTH_HEADERS for r in t.requests)
     emails = [c["email"] for c in result.data["candidates"]]
-    assert emails == ["s0@x.com", "s1@x.com", "s2@x.com", "s3@x.com", "a@y.com"]
-    await tool.execute({"name": "Nobody"}, CTX)
-    assert len(t.requests) == 3  # warm-up only once
+    assert emails == ["s0@x.com", "s1@x.com", "s2@x.com", "s3@x.com", "a@y.com", "b@y.com"]
+    assert result.data["more_names"] == [] and result.data["total"] == 6
+    second = await tool.execute({"name": "Nobody"}, CTX)
+    assert len(t.requests) == 3  # warm-up only once per tool adapter instance
+    assert second.data == {"candidates": [], "more_names": [], "total": 0}
     assert tool.kind == "read"
+
+
+async def test_find_contact_caps_at_10_and_lists_the_rest_by_name_only():
+    people = [_person(f"Sam {i}", f"s{i}@x.com") for i in range(13)]
+    people.append(_person("Sam 12", "other12@x.com"))  # same name twice: listed once
+    people.append(_person("", "nameless@x.com"))  # no name: counted, not listed
+    tool, _ = make(GmailFindContact, resp(200, {}), resp(200, {"results": people}))
+    result = await tool.execute({"name": "Sam"}, CTX)
+    candidates = result.data["candidates"]
+    assert len(candidates) == 10
+    assert candidates[0] == {"name": "Sam 0", "email": "s0@x.com"}
+    assert result.data["more_names"] == ["Sam 10", "Sam 11", "Sam 12"]
+    assert result.data["total"] == 15
+    assert "s10@x.com" not in repr(result.data["more_names"])  # names only, no detail
 
 
 @pytest.mark.parametrize("status", [401, 403, 404, 429, 500])

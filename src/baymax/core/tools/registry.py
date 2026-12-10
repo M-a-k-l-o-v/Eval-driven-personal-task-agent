@@ -299,8 +299,9 @@ TOOL_INFO_V2: dict[str, ToolInfo] = {
     ),
     "gmail.find_contact": ToolInfo(
         "read",
-        "Resolve a name to email address candidates. Several candidates means clarify.",
-        limits="max 5 candidates",
+        "Resolve a name to email address candidates; returns `candidates` (name, email), "
+        "`more_names` (names only, for the rest) and `total`. Several candidates means clarify.",
+        limits="max 10 candidates with email; the rest by name only",
     ),
     "gmail.create_draft": ToolInfo("create", "Create an email draft (never sends)."),
     "gmail.send_email": ToolInfo(

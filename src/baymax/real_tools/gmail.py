@@ -8,7 +8,7 @@ Facts relied on (verify against Gmail API / People API docs, not checked offline
 - Gmail threads a reply only if `threadId` is set, `In-Reply-To`/`References` match and the
   subject matches;
 - `GET people:searchContacts` needs a warm-up request with an empty query before the first
-  real search, and the `contacts.readonly` scope.
+  real search, and the `contacts.readonly` scope; its `pageSize` maximum is 30.
 
 Bodies, subjects and addresses are never put into error strings.
 """
@@ -36,7 +36,11 @@ GMAIL_BASE = "https://gmail.googleapis.com/gmail/v1/users/me"
 PEOPLE_BASE = "https://people.googleapis.com/v1"
 PROVIDER = "gmail"
 PEOPLE_PROVIDER = "google people"
-MAX_CANDIDATES = 5
+# Owner decision 4: up to 10 candidates with name + email; the rest of what the provider
+# returned is listed by name only (`more_names`). People API searchContacts allows
+# pageSize up to 30, so request 30.
+MAX_CANDIDATES = 10
+CONTACT_PAGE_SIZE = 30
 
 
 def _header(headers: Any, name: str) -> str | None:
@@ -154,12 +158,12 @@ class GmailFindContact(RealToolAdapter):
         query = [
             ("query", args["name"]),
             ("readMask", "names,emailAddresses"),
-            ("pageSize", str(MAX_CANDIDATES)),
+            ("pageSize", str(CONTACT_PAGE_SIZE)),
         ]
         resp = await self._google.call("GET", url, query=query)
         self._google.check(PEOPLE_PROVIDER, resp)
         results = resp.json.get("results") if isinstance(resp.json, dict) else None
-        candidates: list[dict[str, str]] = []
+        entries: list[dict[str, str]] = []  # one per distinct email address
         seen: set[str] = set()
         for result in results or []:
             person = result.get("person") if isinstance(result, dict) else None
@@ -171,8 +175,19 @@ class GmailFindContact(RealToolAdapter):
                 email = address.get("value") if isinstance(address, dict) else None
                 if isinstance(email, str) and email.lower() not in seen:
                     seen.add(email.lower())
-                    candidates.append({"name": name, "email": email})
-        return self._ok({"candidates": candidates[:MAX_CANDIDATES]})
+                    entries.append({"name": name, "email": email})
+        more_names: list[str] = []
+        for item in entries[MAX_CANDIDATES:]:
+            if item["name"] and item["name"] not in more_names:
+                more_names.append(item["name"])
+        return self._ok(
+            {
+                "candidates": entries[:MAX_CANDIDATES],
+                # Names only, no addresses: enough to ask the user which one they meant.
+                "more_names": more_names,
+                "total": len(entries),
+            }
+        )
 
 
 class GmailSendEmail(RealToolAdapter):

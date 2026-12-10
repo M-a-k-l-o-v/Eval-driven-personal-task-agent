@@ -54,5 +54,5 @@ them in `AdapterDispatcher`). Add an `Impl` to `IMPLS`.
 ## Not covered
 
 - Result `data` shapes of read tools (the contract names fields but not keys), and the
-  20-result / 5-candidate caps: no seeded-data cases yet.
+  20-result / 10-candidate caps: no seeded-data cases yet.
 - Clipboard undo restores the previous text: needs the `clipboard.read` result shape.
