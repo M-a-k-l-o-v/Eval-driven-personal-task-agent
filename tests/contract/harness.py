@@ -16,7 +16,7 @@ from typing import Any, Protocol
 import pytest
 
 from baymax.core.adapters.dispatcher import AbortReport, AdapterDispatcher
-from baymax.core.adapters.protocol import ToolAdapter, ToolContext
+from baymax.core.adapters.protocol import ToolAdapter, ToolContext, confirmation_digest
 from baymax.core.contracts import ToolCallResult, ToolCallStep
 from baymax.core.dispatcher import FakeAdapterDispatcher
 from baymax.core.tools.registry import ToolContract, ToolInfo, get_contract
@@ -126,7 +126,8 @@ class LiveSubject:
     ) -> ToolCallResult:
         ctx = ToolContext(
             trace_id="contract-test",
-            confirmation_token="contract-test" if confirm else None,
+            # Owner decision 10: the token is the digest of this exact call.
+            confirmation_token=confirmation_digest(tool, args) if confirm else None,
         )
         return await self._dispatcher.dispatch(ToolCallStep(tool=tool, arguments=args), ctx)
 

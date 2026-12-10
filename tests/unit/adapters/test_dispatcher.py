@@ -13,7 +13,7 @@ from baymax.core.adapters.dispatcher import (
     backoff_delay,
     should_retry,
 )
-from baymax.core.adapters.protocol import ToolAdapterBase, ToolContext
+from baymax.core.adapters.protocol import ToolAdapterBase, ToolContext, confirmation_digest
 from baymax.core.contracts import (
     TOOL_CONTRACT_VERSION,
     ActionLogEntry,
@@ -302,12 +302,63 @@ async def test_gate_custom_summary():
     assert result.confirmation_summary == "Send email to a@b.c"
 
 
-async def test_gate_passes_with_token():
+async def test_gate_passes_with_the_digest_of_this_exact_call():
+    send = ScriptedToolAdapter(name="gmail.send_email", kind="write", reversible=False)
+    token = confirmation_digest("gmail.send_email", {"to": "a@b.c", "body": "hi"})
+    d, _ = make([send], ctx=ToolContext(trace_id="t", confirmation_token=token))
+    result = await d(step("gmail.send_email", body="hi", to="a@b.c"))  # key order irrelevant
+    assert result.success
+    assert send.calls == 1
+
+
+async def test_gated_result_carries_the_digest_to_confirm_with():
+    trash = ScriptedToolAdapter(
+        name="notion.trash_page", kind="write", reversible=True, deletes=True
+    )
+    d, _ = make([trash])
+    blocked = await d(step("notion.trash_page", page_id="p1"))
+    assert blocked.requires_confirmation
+    assert blocked.confirmation_digest == confirmation_digest(
+        "notion.trash_page", {"page_id": "p1"}
+    )
+    ctx = ToolContext(trace_id="t", confirmation_token=blocked.confirmation_digest)
+    confirmed = await d.dispatch(step("notion.trash_page", page_id="p1"), ctx)
+    assert confirmed.success and trash.calls == 1
+
+
+@pytest.mark.parametrize(
+    ("token_tool", "token_args"),
+    [
+        ("notion.trash_page", {"page_id": "p2"}),  # same tool, other arguments
+        ("notion.trash_page", {"page_id": "p1", "extra": 1}),  # extra argument
+        ("calendar.delete_event", {"page_id": "p1"}),  # other tool, same arguments
+    ],
+)
+async def test_token_for_another_call_is_refused(token_tool, token_args):
+    trash = ScriptedToolAdapter(
+        name="notion.trash_page", kind="write", reversible=True, deletes=True
+    )
+    token = confirmation_digest(token_tool, token_args)
+    d, _ = make([trash], ctx=ToolContext(trace_id="t", confirmation_token=token))
+    result = await d(step("notion.trash_page", page_id="p1"))
+    assert not result.success and result.requires_confirmation
+    assert result.error == "confirmation does not match this call"
+    assert trash.calls == 0 and d.action_log == []
+
+
+async def test_arbitrary_non_empty_token_is_refused():
     send = ScriptedToolAdapter(name="gmail.send_email", kind="write", reversible=False)
     d, _ = make([send], ctx=ToolContext(trace_id="t", confirmation_token="ok-123"))
     result = await d(step("gmail.send_email"))
-    assert result.success
-    assert send.calls == 1
+    assert not result.success and result.requires_confirmation and send.calls == 0
+
+
+def test_confirmation_digest_is_deterministic_and_call_specific():
+    a = confirmation_digest("x.y", {"a": 1, "b": [1, 2]})
+    assert a == confirmation_digest("x.y", {"b": [1, 2], "a": 1})
+    assert a != confirmation_digest("x.y", {"a": 1, "b": [2, 1]})
+    assert a != confirmation_digest("x.z", {"a": 1, "b": [1, 2]})
+    assert len(a) == 64
 
 
 # ----------------------------------------------------------------------- abort
@@ -336,7 +387,8 @@ async def test_abort_is_idempotent():
 async def test_irreversible_flagged_not_undone():
     task = ScriptedToolAdapter(name="notion.create_task", kind="write", reversible=True)
     send = ScriptedToolAdapter(name="gmail.send_email", kind="write", reversible=False)
-    d, _ = make([task, send], ctx=ToolContext(trace_id="t", confirmation_token="ok"))
+    token = confirmation_digest("gmail.send_email", {})
+    d, _ = make([task, send], ctx=ToolContext(trace_id="t", confirmation_token=token))
     await d(step("notion.create_task"))
     await d(step("gmail.send_email"))
     report = await d.abort()

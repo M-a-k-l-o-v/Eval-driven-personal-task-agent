@@ -7,6 +7,7 @@ v2 cases describe what every subject must do once on tool-contract/2.
 
 from __future__ import annotations
 
+from baymax.core.adapters.protocol import confirmation_digest
 from baymax.core.contracts import ErrorType
 from baymax.core.tools.registry import CONTRACT_V2_VERSION, ToolInfo
 from tests.contract.conftest import contract_case
@@ -184,5 +185,7 @@ async def test_delete_is_blocked_without_confirmation(
     assert result.success is False
     assert result.requires_confirmation is True
     assert result.confirmation_summary
+    # Owner decision 10: the request carries the digest that confirms exactly this call.
+    assert result.confirmation_digest == confirmation_digest(tool, args)
     adapter = subject.tool_adapter(tool)
     assert adapter is not None and adapter.requires_verification

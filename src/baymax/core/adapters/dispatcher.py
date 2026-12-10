@@ -4,7 +4,8 @@ Sits beside `FakeAdapterDispatcher` (unchanged). Responsibilities:
 
 1. look up a tool adapter by tool name;
 2. verification gate (D2, ADR 0009): irreversible writes and every delete/trash tool
-   need a confirmation token;
+   need a confirmation token equal to `confirmation_digest(tool, args)` of that exact
+   call (owner decision 10);
 3. per-call timeout via `asyncio.wait_for` (C8), bounded by the request deadline;
 4. retry per D1 (`should_retry`) with capped exponential backoff;
 5. record every executed attempt in the action log;
@@ -17,6 +18,7 @@ executes `abort()` when asked.
 from __future__ import annotations
 
 import asyncio
+import hmac
 from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -24,6 +26,7 @@ from datetime import datetime, timezone
 from baymax.core.adapters.protocol import (
     ToolAdapter,
     ToolContext,
+    confirmation_digest,
     requires_verification_for,
     summarize_call,
 )
@@ -162,18 +165,25 @@ class AdapterDispatcher:
                 )
             )
 
-        # ----- D2 verification gate -----
-        if tool_adapter.requires_verification and not ctx.confirmation_token:
-            summary = summarize_call(tool_adapter, step.arguments)
-            return self._stamp(
-                ToolCallResult(
-                    success=False,
-                    tool=step.tool,
-                    error="confirmation required before this action",
-                    requires_confirmation=True,
-                    confirmation_summary=summary,
+        # ----- D2 verification gate, bound to this exact call -----
+        if tool_adapter.requires_verification:
+            digest = confirmation_digest(step.tool, step.arguments)
+            token = ctx.confirmation_token
+            if not token or not hmac.compare_digest(token, digest):
+                return self._stamp(
+                    ToolCallResult(
+                        success=False,
+                        tool=step.tool,
+                        error=(
+                            "confirmation does not match this call"
+                            if token
+                            else "confirmation required before this action"
+                        ),
+                        requires_confirmation=True,
+                        confirmation_summary=summarize_call(tool_adapter, step.arguments),
+                        confirmation_digest=digest,
+                    )
                 )
-            )
 
         attempt = 0
         while True:

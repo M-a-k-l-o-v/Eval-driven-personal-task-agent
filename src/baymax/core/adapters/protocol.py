@@ -8,6 +8,7 @@ no I/O happens here.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -27,8 +28,8 @@ class ToolContext:
     # IANA name, e.g. "Europe/London". None: the tool adapter uses its config default.
     user_time_zone: str | None = None
     # Explicit user confirmation for tool adapters that require verification.
-    # DECISION: the gate only checks that a non-empty token is present. Binding
-    # a token to one specific call (hash of tool + args) is a later hardening.
+    # Owner decision 10: the token is bound to ONE call. The dispatcher runs a gated
+    # call only if this equals `confirmation_digest(tool, args)` for that exact call.
     confirmation_token: str | None = None
     # Timezone-aware wall-clock deadline for the whole request; None = no deadline.
     deadline: datetime | None = None
@@ -41,6 +42,21 @@ def canonical_arguments(args: Mapping[str, Any]) -> str:
     hashed from it (idempotency key, confirmation digest) ignores key order.
     """
     return json.dumps(args, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+
+
+_CONFIRM_DOMAIN = "baymax-confirm/1"
+
+
+def confirmation_digest(tool: str, args: Mapping[str, Any]) -> str:
+    """The confirmation token for exactly this call: tool name + canonical arguments.
+
+    The gate hands this digest out with the confirmation request; the client sends it back
+    as `ToolContext.confirmation_token` once the user says yes. A token for other arguments
+    or another tool does not match. It binds a yes to one call; it is not a secret (anyone
+    with the call can compute it), so it does not authenticate who said yes.
+    """
+    canonical = canonical_arguments(args)
+    return hashlib.sha256(f"{_CONFIRM_DOMAIN}\x00{tool}\x00{canonical}".encode()).hexdigest()
 
 
 def requires_verification_for(kind: ToolKind, reversible: bool, *, deletes: bool = False) -> bool:

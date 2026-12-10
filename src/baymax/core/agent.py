@@ -246,6 +246,7 @@ class Agent:
                             "confirmation_requested",
                             step_index=step_idx,
                             tool=step.tool,
+                            confirmation_digest=result.confirmation_digest,
                         )
                         return task.to_agent_response()
 
