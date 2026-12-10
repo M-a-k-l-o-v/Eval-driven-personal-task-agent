@@ -46,7 +46,7 @@ from baymax.core.exceptions import (
     _describe_exception,
     is_retriable_api_error,
 )
-from baymax.core.meta_tools import meta_tool_specs
+from baymax.core.meta_tools import META_TOOLS_V1_VERSION, meta_tool_specs
 
 # Module-level logger for retry / warmup telemetry. Tests capture via `caplog`.
 _backend_logger = logging.getLogger("baymax.backend")
@@ -86,6 +86,9 @@ class PlanRequest:
     available_tools: list[str]
     context: dict[str, Any]
     tool_schemas: dict[str, dict[str, Any]]  # per-tool JSON schema for arguments
+    # Which versioned meta-tool text the model sees (core/meta_tools.py). v1 is the
+    # closeout default; the real tool backend (tool-contract/2) uses meta-tools/2.
+    meta_tools_version: str = META_TOOLS_V1_VERSION
 
 
 @dataclass(frozen=True)
@@ -385,25 +388,35 @@ _INTERPRET_SYSTEM_PROMPT = (
 # because function-calling is more reliable for structured signals. The agent
 # loop intercepts these meta-tools and treats them as control flow, not
 # real tool calls.
-_META_TOOLS = [
-    {
-        "type": "function",
-        "function": {
-            "name": spec["name"],
-            "description": spec["description"],
-            "parameters": spec["parameters"],
-        },
-    }
-    for spec in meta_tool_specs()
-]
+def _openai_meta_tools(version: str) -> list[dict[str, Any]]:
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": spec["name"],
+                "description": spec["description"],
+                "parameters": spec["parameters"],
+            },
+        }
+        for spec in meta_tool_specs(version)
+    ]
+
+
+_META_TOOLS = _openai_meta_tools(META_TOOLS_V1_VERSION)
 
 
 def _build_openai_tool_definitions(
     available_tools: list[str],
     tool_schemas: dict[str, dict[str, Any]],
+    meta_tools_version: str = META_TOOLS_V1_VERSION,
 ) -> list[dict[str, Any]]:
     """Build OpenAI function-calling tool definitions from available tools."""
-    defs: list[dict[str, Any]] = list(_META_TOOLS)
+    meta_tools = (
+        _META_TOOLS
+        if meta_tools_version == META_TOOLS_V1_VERSION
+        else _openai_meta_tools(meta_tools_version)
+    )
+    defs: list[dict[str, Any]] = list(meta_tools)
     for tool_name in available_tools:
         schema = tool_schemas.get(tool_name, {"type": "object", "additionalProperties": True})
         defs.append(
@@ -472,7 +485,7 @@ class OpenAIBackend(InferenceBackend):
     async def plan_task(self, request: PlanRequest) -> PlanResult:
         context_block = json.dumps(request.context, default=str, indent=2)
         tool_definitions = _build_openai_tool_definitions(
-            request.available_tools, request.tool_schemas
+            request.available_tools, request.tool_schemas, request.meta_tools_version
         )
 
         # DECISION: temperature=0 for planning. We want deterministic, structured

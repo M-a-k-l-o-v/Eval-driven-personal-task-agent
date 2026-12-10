@@ -6,10 +6,12 @@ model-facing schema.
 
 from __future__ import annotations
 
+import json
+import os
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Any, Literal, TypeVar
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 EMAIL_RE = re.compile(r"^[^@\s<>,;\"\\]+@[^@\s<>,;\"\\]+\.[^@\s<>,;\"\\]+$")
@@ -107,3 +109,127 @@ class ClipboardConfig:
     @property
     def is_localhost(self) -> bool:
         return self.service_host.lower() in LOCALHOST_NAMES
+
+
+# ---------------------------------------------------------------------------
+# Whole real-tools config, read from the environment.
+# ---------------------------------------------------------------------------
+
+_T = TypeVar("_T")
+
+ENV_PREFIX = "BAYMAX_"
+DEFAULT_SERVICE_HOST = "127.0.0.1"
+DEFAULT_KEYCHAIN_SERVICE = "baymax"
+
+
+class RealToolsConfigError(ValueError):
+    """A real-tools config value from the environment is missing or malformed."""
+
+
+@dataclass(frozen=True)
+class RealToolsConfig:
+    """Config for every real tool adapter. Non-secret values only.
+
+    A namespace whose config is None gets no tool adapters (e.g. Notion without a data
+    source id). Secrets (Notion token, Google OAuth client and refresh token) are NOT here:
+    they live in the macOS Keychain under `keychain_service` (see `credentials.py`).
+    """
+
+    notion: NotionConfig | None = None
+    calendar: CalendarConfig | None = field(default_factory=CalendarConfig)
+    gmail: GmailConfig | None = None
+    clipboard: ClipboardConfig | None = field(
+        default_factory=lambda: ClipboardConfig(service_host=DEFAULT_SERVICE_HOST)
+    )
+    keychain_service: str = DEFAULT_KEYCHAIN_SERVICE
+
+    @classmethod
+    def from_env(cls, environ: Mapping[str, str] | None = None) -> RealToolsConfig:
+        """Build from `BAYMAX_*` variables (default: `os.environ`). Never reads a secret.
+
+        Notion is configured only if BAYMAX_NOTION_DATA_SOURCE_ID is set, Gmail only if
+        BAYMAX_GMAIL_SENDER is set. Calendar always is (calendar id defaults to "primary").
+        Clipboard is configured with BAYMAX_SERVICE_HOST (default 127.0.0.1); the factory
+        skips it when that host is not localhost.
+
+        Raises RealToolsConfigError naming the variable when a value is malformed.
+        """
+        env = environ if environ is not None else os.environ
+
+        def get(name: str) -> str | None:
+            value = env.get(f"{ENV_PREFIX}{name}")
+            return value.strip() if value and value.strip() else None
+
+        def build(name: str, factory: Callable[[], _T]) -> _T:
+            try:
+                return factory()
+            except (TypeError, ValueError) as exc:
+                raise RealToolsConfigError(f"invalid {name} config: {exc}") from None
+
+        notion: NotionConfig | None = None
+        data_source_id = get("NOTION_DATA_SOURCE_ID")
+        if data_source_id is not None:
+            notion_kwargs: dict[str, Any] = {"data_source_id": data_source_id}
+            for attr, var in _NOTION_STRING_VARS.items():
+                value = get(var)
+                if value is not None:
+                    notion_kwargs[attr] = value
+            status_open, status_done = get("NOTION_STATUS_OPEN"), get("NOTION_STATUS_DONE")
+            if status_open is not None or status_done is not None:
+                defaults = _default_status_map()
+                notion_kwargs["status_map"] = {
+                    "open": status_open or defaults["open"],
+                    "done": status_done or defaults["done"],
+                }
+            raw_props = get("NOTION_PAGE_PROPERTIES")
+            if raw_props is not None:
+                notion_kwargs["page_properties"] = _parse_page_properties(raw_props)
+            notion = build("Notion", lambda: NotionConfig(**notion_kwargs))
+
+        calendar = build(
+            "Calendar",
+            lambda: CalendarConfig(
+                calendar_id=get("CALENDAR_ID") or "primary",
+                default_time_zone=get("DEFAULT_TIME_ZONE"),
+            ),
+        )
+
+        sender = get("GMAIL_SENDER")
+        gmail = build("Gmail", lambda: GmailConfig(sender=sender)) if sender else None
+
+        clipboard = ClipboardConfig(service_host=get("SERVICE_HOST") or DEFAULT_SERVICE_HOST)
+
+        return cls(
+            notion=notion,
+            calendar=calendar,
+            gmail=gmail,
+            clipboard=clipboard,
+            keychain_service=get("KEYCHAIN_SERVICE") or DEFAULT_KEYCHAIN_SERVICE,
+        )
+
+
+# NotionConfig string fields settable from the environment (attribute -> variable suffix).
+_NOTION_STRING_VARS: dict[str, str] = {
+    "title_property": "NOTION_TITLE_PROPERTY",
+    "status_property": "NOTION_STATUS_PROPERTY",
+    "due_date_property": "NOTION_DUE_DATE_PROPERTY",
+    "status_property_type": "NOTION_STATUS_PROPERTY_TYPE",
+    "default_parent_page_id": "NOTION_DEFAULT_PARENT_PAGE_ID",
+}
+
+
+def _parse_page_properties(raw: str) -> dict[str, str]:
+    """BAYMAX_NOTION_PAGE_PROPERTIES: a JSON object, Notion property name -> property type."""
+    try:
+        parsed = json.loads(raw)
+    except ValueError:
+        raise RealToolsConfigError(
+            f"{ENV_PREFIX}NOTION_PAGE_PROPERTIES must be a JSON object"
+        ) from None
+    if not isinstance(parsed, dict) or not all(
+        isinstance(k, str) and isinstance(v, str) for k, v in parsed.items()
+    ):
+        raise RealToolsConfigError(
+            f"{ENV_PREFIX}NOTION_PAGE_PROPERTIES must map property names to type names"
+        )
+    return dict(parsed)

@@ -39,6 +39,10 @@ Full list in [docs/DEFERRED.md](docs/DEFERRED.md).
 
 Full ownership rules: [docs/OWNERSHIP.md](docs/OWNERSHIP.md).
 
+### AI assistance
+
+Parts of this project were built with AI assistance (Claude, including Claude Code). Design decisions, ownership and review are ours: each owner reviews and can explain the code in their modules before it merges, and PR descriptions say what was AI-assisted. Commit history does not carry AI co-author lines.
+
 ---
 
 ## Documentation

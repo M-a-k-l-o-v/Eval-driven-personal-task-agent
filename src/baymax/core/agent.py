@@ -35,6 +35,7 @@ from baymax.core.contracts import (
     ToolCallResult,
     ToolCallStep,
 )
+from baymax.core.meta_tools import META_TOOLS_V1_VERSION
 from baymax.core.validator import Validator
 from baymax.service.inference import (
     InferenceBackend,
@@ -75,12 +76,16 @@ class Agent:
         validator: Validator | None = None,
         telemetry: TelemetryLogger | None = None,
         config: AgentConfig | None = None,
+        meta_tools_version: str = META_TOOLS_V1_VERSION,
     ) -> None:
         self._inference = inference
         self._dispatcher = dispatcher
         self._validator = validator or Validator()
         self._telemetry = telemetry or TelemetryLogger.configure()
         self._config = config or AgentConfig()
+        # Meta-tool text version passed to planning; v1 unless the service runs the
+        # real tool backend (tool-contract/2 -> meta-tools/2).
+        self._meta_tools_version = meta_tools_version
 
     async def handle_request(
         self,
@@ -135,6 +140,7 @@ class Agent:
                     available_tools=available_tools,
                     context=context,
                     tool_schemas=tool_schemas,
+                    meta_tools_version=self._meta_tools_version,
                 )
             )
             trace.cost.add_llm(
@@ -332,7 +338,8 @@ def response_type_for_result(result: ToolCallResult) -> ResponseType | None:
 def confirmation_question(result: ToolCallResult) -> str:
     """The question shown to the user when the gate blocks a call."""
     summary = result.confirmation_summary or result.tool
-    return f"Please confirm before I go ahead: {summary}. Shall I proceed?"
+    reason = f" {result.confirmation_reason}" if result.confirmation_reason else ""
+    return f"Please confirm before I go ahead: {summary}.{reason} Shall I proceed?"
 
 
 def _render_action_log_summary(task: TaskFile) -> str:
