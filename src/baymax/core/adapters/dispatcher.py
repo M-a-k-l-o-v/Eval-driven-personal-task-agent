@@ -3,7 +3,8 @@
 Sits beside `FakeAdapterDispatcher` (unchanged). Responsibilities:
 
 1. look up a tool adapter by tool name;
-2. verification gate (D2, ADR 0009): irreversible writes need a confirmation token;
+2. verification gate (D2, ADR 0009): irreversible writes and every delete/trash tool
+   need a confirmation token;
 3. per-call timeout via `asyncio.wait_for` (C8), bounded by the request deadline;
 4. retry per D1 (`should_retry`) with capped exponential backoff;
 5. record every executed attempt in the action log;
@@ -134,10 +135,14 @@ class AdapterDispatcher:
         if tool_adapter.name in self._tool_adapters:
             raise ValueError(f"duplicate tool adapter '{tool_adapter.name}'")
         # D2 invariant, enforced here so a hand-written tool adapter cannot skip the gate.
-        needed = requires_verification_for(tool_adapter.kind, tool_adapter.reversible)
+        needed = requires_verification_for(
+            tool_adapter.kind,
+            tool_adapter.reversible,
+            deletes=getattr(tool_adapter, "deletes", False),
+        )
         if needed and not tool_adapter.requires_verification:
             raise ValueError(
-                f"tool adapter '{tool_adapter.name}' is an irreversible write "
+                f"tool adapter '{tool_adapter.name}' is an irreversible write or a delete "
                 "and must set requires_verification=True"
             )
         self._tool_adapters[tool_adapter.name] = tool_adapter
@@ -164,7 +169,7 @@ class AdapterDispatcher:
                 ToolCallResult(
                     success=False,
                     tool=step.tool,
-                    error="confirmation required before this irreversible action",
+                    error="confirmation required before this action",
                     requires_confirmation=True,
                     confirmation_summary=summary,
                 )

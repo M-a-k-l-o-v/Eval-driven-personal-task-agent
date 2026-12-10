@@ -9,6 +9,7 @@ from baymax.core.adapters.protocol import ToolContext
 from baymax.core.contracts import ActionLogEntry, ErrorType, ToolCallResult, ToolCallStep
 from baymax.real_tools.calendar import (
     CalendarCreateEvent,
+    CalendarDeleteEvent,
     CalendarListEvents,
     CalendarUpdateEvent,
     calendar_event_id,
@@ -466,3 +467,41 @@ async def test_calendar_id_comes_from_config_not_args():
     tool, t, _ = make(CalendarListEvents, resp(200, {"items": []}))
     other = await tool.execute({**LIST_ARGS, "calendar_id": "evil@x.com"}, CTX)
     assert other.error_type == ErrorType.ARGUMENT_TYPE_ERROR and t.requests == []
+
+
+# ---- delete (owner decision 9) -------------------------------------------
+
+
+async def test_delete_event_flags_always_gated_and_not_reversible():
+    tool, _, _ = make(CalendarDeleteEvent)
+    assert (tool.kind, tool.reversible, tool.requires_verification, tool.deletes) == (
+        "write",
+        False,
+        True,
+        True,
+    )
+    assert not tool.idempotent
+    assert tool.summarize({"event_id": "ev1"}) == "Delete calendar event ev1"
+
+
+async def test_delete_event_request_and_result():
+    tool, t, _ = make(CalendarDeleteEvent, resp(204))
+    result = await tool.execute({"event_id": "ev/1"}, CTX)
+    assert result.success and result.external_id == "ev/1"
+    assert result.data == {"event_id": "ev/1"}
+    (r,) = t.requests
+    assert (r.method, r.url, r.json) == ("DELETE", f"{EVENTS}/ev%2F1?sendUpdates=none", None)
+
+
+async def test_delete_event_gone_is_success_and_missing_is_not_found():
+    tool, _, _ = make(CalendarDeleteEvent, resp(410), resp(404))
+    gone = await tool.execute({"event_id": "ev1"}, CTX)
+    assert gone.success and gone.data["already_deleted"] is True
+    missing = await tool.execute({"event_id": "nope"}, CTX)
+    assert missing.error_type == ErrorType.NOT_FOUND
+
+
+async def test_delete_event_rejects_empty_id_without_request():
+    tool, t, _ = make(CalendarDeleteEvent)
+    result = await tool.execute({"event_id": ""}, CTX)
+    assert result.error_type == ErrorType.ARGUMENT_TYPE_ERROR and t.requests == []

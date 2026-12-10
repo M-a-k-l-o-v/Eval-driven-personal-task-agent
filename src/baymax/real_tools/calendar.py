@@ -252,6 +252,36 @@ class CalendarUpdateEvent(_CalendarAdapter):
         self._google.check(PROVIDER, resp)
 
 
+class CalendarDeleteEvent(_CalendarAdapter):
+    """`calendar.delete_event`: always gated (owner decision 9); not reversible here.
+
+    A deleted event becomes `cancelled`. Whether the API lets a client bring it back is not
+    verified, so the tool adapter declares `reversible=False` and abort reports it as an
+    uncommitted side effect instead of guessing.
+    """
+
+    def __init__(
+        self,
+        transport: HttpTransport,
+        auth: AccessTokenProvider,
+        config: CalendarConfig,
+        *,
+        timeout_s: float = 10.0,
+    ) -> None:
+        super().__init__("calendar.delete_event", transport, auth, config, timeout_s=timeout_s)
+
+    def summarize(self, args: dict[str, Any]) -> str:
+        return f"Delete calendar event {args.get('event_id', '?')}"
+
+    async def _execute(self, args: dict[str, Any], ctx: ToolContext) -> ToolCallResult:
+        event_id: str = args["event_id"]
+        resp = await self._google.call("DELETE", self._event_url(event_id), query=_NO_NOTIFY)
+        if resp.status == 410:  # deleted before: the state the user asked for
+            return self._ok({"event_id": event_id, "already_deleted": True}, event_id)
+        self._google.check(PROVIDER, resp, ok=(200, 204))
+        return self._ok({"event_id": event_id}, event_id)
+
+
 class CalendarListEvents(_CalendarAdapter):
     """`calendar.list_events`: read, capped at 20 results and a 31-day window."""
 

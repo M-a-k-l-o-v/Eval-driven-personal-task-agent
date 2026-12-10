@@ -25,7 +25,7 @@ from baymax.core.meta_tools import (
 CONTRACT_V1_VERSION = "tool-contract/1"
 CONTRACT_V2_VERSION = "tool-contract/2"
 
-ToolKind = Literal["create", "update", "read", "send"]
+ToolKind = Literal["create", "update", "read", "send", "delete"]
 
 # ---------------------------------------------------------------------------
 # Contract v1 (frozen). Exact copy of FAKE_TOOL_SCHEMAS on main 702ddf4.
@@ -207,6 +207,12 @@ TOOL_CONTRACT_V2: dict[str, dict[str, Any]] = {
             "title_contains": {"type": "string"},
         },
     },
+    "calendar.delete_event": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {"event_id": {"type": "string", "minLength": 1}},
+        "required": ["event_id"],
+    },
     "gmail.find_contact": {
         "type": "object",
         "additionalProperties": False,
@@ -234,6 +240,12 @@ TOOL_CONTRACT_V2: dict[str, dict[str, Any]] = {
         },
         "required": ["recipient", "body"],
     },
+    "gmail.delete_draft": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {"draft_id": {"type": "string", "minLength": 1}},
+        "required": ["draft_id"],
+    },
     "clipboard.read": {
         "type": "object",
         "additionalProperties": False,
@@ -246,6 +258,17 @@ TOOL_CONTRACT_V2: dict[str, dict[str, Any]] = {
         "required": ["text"],
     },
 }
+
+
+def gate_required(kind: ToolKind, reversible: bool) -> bool:
+    """Which tools must pass the confirmation gate (ADR 0009 D2 + owner decision 9).
+
+    An irreversible write is gated (D2). A delete/trash tool is ALWAYS gated, even when it
+    can be undone (e.g. Notion trash): deleting is never done on the model's word alone.
+    """
+    if kind == "delete":
+        return True
+    return kind != "read" and not reversible
 
 
 @dataclass(frozen=True)
@@ -286,6 +309,13 @@ TOOL_INFO_V2: dict[str, ToolInfo] = {
         "List events in a time window; returns id, title, start, end.",
         limits="max 20 results; window <= 31 days",
     ),
+    "calendar.delete_event": ToolInfo(
+        "delete",
+        "Delete an event. `event_id` comes from `calendar.list_events` or an earlier call in "
+        "the same request. Always asks the user to confirm first.",
+        requires_verification=True,
+        reversible=False,
+    ),
     "notion.create_task": ToolInfo("create", "Create a Notion task."),
     "notion.update_task": ToolInfo(
         "update",
@@ -304,6 +334,13 @@ TOOL_INFO_V2: dict[str, ToolInfo] = {
         limits="max 10 candidates with email; the rest by name only",
     ),
     "gmail.create_draft": ToolInfo("create", "Create an email draft (never sends)."),
+    "gmail.delete_draft": ToolInfo(
+        "delete",
+        "Delete an email draft permanently. `draft_id` comes from `gmail.create_draft` in "
+        "the same request. Always asks the user to confirm first.",
+        requires_verification=True,
+        reversible=False,
+    ),
     "gmail.send_email": ToolInfo(
         "send",
         "Send an email. Disabled in v2: drafts only until a confirmation gate exists.",

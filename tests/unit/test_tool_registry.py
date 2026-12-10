@@ -96,14 +96,28 @@ def test_v2_tool_set() -> None:
         "notion.create_task",
         "notion.update_task",
         "notion.query_tasks",
+        "calendar.delete_event",
         "gmail.find_contact",
         "gmail.create_draft",
         "gmail.send_email",
+        "gmail.delete_draft",
         "clipboard.read",
         "clipboard.write",
     }
     assert "gmail.search_messages" not in TOOL_CONTRACT_V2
-    assert not [n for n in TOOL_CONTRACT_V2 if "delete" in n or "cancel" in n]
+
+
+def test_v2_delete_tools_are_always_gated() -> None:
+    """Owner decision 9: every delete/trash tool requires verification, reversible or not."""
+    info = get_contract("2").info
+    deletes = {n for n, i in info.items() if i.kind == "delete"}
+    assert {"calendar.delete_event", "gmail.delete_draft"} <= deletes
+    for name in TOOL_CONTRACT_V2:
+        if "delete" in name or "trash" in name or "cancel" in name:
+            assert name in deletes, name
+    for name in deletes:
+        assert info[name].requires_verification, name
+        assert info[name].enabled, name
 
 
 def test_v2_send_email_disabled_and_requires_verification() -> None:

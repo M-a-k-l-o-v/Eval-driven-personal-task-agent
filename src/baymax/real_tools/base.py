@@ -130,6 +130,7 @@ class RealToolAdapter(ToolAdapterBase):
             reversible=info.reversible,
             idempotent=idempotent,
             timeout_s=timeout_s,
+            deletes=info.kind == "delete",
         )
         if self.requires_verification != info.requires_verification:
             raise ValueError(f"'{name}': requires_verification disagrees with the registry")

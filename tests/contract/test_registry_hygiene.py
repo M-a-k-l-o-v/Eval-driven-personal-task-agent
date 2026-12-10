@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from baymax.core.tools.registry import get_contract
+from baymax.core.tools.registry import gate_required, get_contract
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 DOC_FOR_VERSION = {"1": DOCS / "TOOLS.md", "2": DOCS / "TOOLS_V2.md"}
@@ -124,10 +124,20 @@ def test_v2_send_email_is_disabled_and_requires_confirmation() -> None:
     assert "gmail.send_email" not in contract.enabled_tools()
 
 
-def test_v2_only_irreversible_tool_is_gated() -> None:
-    """D2: an irreversible write is gated; nothing else needs the gate."""
+def test_v2_gated_tools_are_irreversible_writes_and_deletes() -> None:
+    """D2: an irreversible write is gated. Owner decision 9: every delete/trash tool is gated
+    regardless of reversibility. Nothing else needs the gate."""
     for tool, info in get_contract("2").info.items():
-        assert info.requires_verification == (info.kind != "read" and not info.reversible), tool
+        expected = info.kind == "delete" or (info.kind != "read" and not info.reversible)
+        assert info.requires_verification == expected, tool
+        assert info.requires_verification == gate_required(info.kind, info.reversible), tool
+
+
+def test_v2_delete_and_trash_verbs_are_delete_kind() -> None:
+    for tool, info in get_contract("2").info.items():
+        verb = tool.split(".", 1)[1]
+        if verb.startswith(("delete", "trash")):
+            assert info.kind == "delete", tool
 
 
 def test_v2_time_zone_is_optional_everywhere() -> None:

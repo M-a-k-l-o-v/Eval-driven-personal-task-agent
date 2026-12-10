@@ -48,6 +48,7 @@ FAKE_V2_GAP_REASONS: dict[str, str] = {
     "test_write_is_undone_by_abort": "fakes have no undo",
     "test_undone_create_leaves_no_record": "fakes have no undo",
     "test_send_is_blocked_without_confirmation": "fake send_email sends with no gate",
+    "test_delete_is_blocked_without_confirmation": "the fakes have no delete/trash tools",
 }
 FAKE_V2_ALREADY_CONFORMANT: frozenset[tuple[str, str]] = frozenset(
     {

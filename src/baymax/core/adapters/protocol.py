@@ -43,13 +43,18 @@ def canonical_arguments(args: Mapping[str, Any]) -> str:
     return json.dumps(args, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
-def requires_verification_for(kind: ToolKind, reversible: bool) -> bool:
+def requires_verification_for(kind: ToolKind, reversible: bool, *, deletes: bool = False) -> bool:
     """D2: an irreversible write must pass the confirmation gate.
+
+    Owner decision 9: a delete/trash tool (`deletes=True`) is ALWAYS gated, even when it
+    can be undone.
 
     DECISION: reads are excluded. A read has no side effect to reverse, so
     `reversible` is meaningless for it and gating reads would block every
     `gmail.search_messages` / `clipboard.read` call.
     """
+    if deletes:
+        return True
     return kind == "write" and not reversible
 
 
@@ -60,7 +65,9 @@ class ToolAdapter(Protocol):
     name: str  # namespaced, e.g. "notion.create_task"
     kind: ToolKind
     reversible: bool
-    requires_verification: bool  # must be True when kind == "write" and not reversible
+    requires_verification: bool  # must be True for irreversible writes and for deletes
+    # True for delete/trash tools; they are gated regardless of `reversible`.
+    deletes: bool
     # True only if the provider can deduplicate a repeated call (e.g. Calendar
     # insert with a client-chosen event id). Never True for Notion/Gmail writes.
     idempotent: bool
@@ -88,11 +95,13 @@ class ToolAdapterBase:
         reversible: bool,
         idempotent: bool = False,
         timeout_s: float = 10.0,
+        deletes: bool = False,
     ) -> None:
         self.name = name
         self.kind: ToolKind = kind
         self.reversible = reversible
-        self.requires_verification = requires_verification_for(kind, reversible)
+        self.deletes = deletes
+        self.requires_verification = requires_verification_for(kind, reversible, deletes=deletes)
         self.idempotent = idempotent
         self.timeout_s = timeout_s
 
@@ -114,4 +123,5 @@ def summarize_call(tool_adapter: ToolAdapter, args: dict[str, Any]) -> str:
     if callable(custom):
         return str(custom(args))
     names = ", ".join(sorted(args)) or "no arguments"
-    return f"{tool_adapter.name} (irreversible) with: {names}"
+    what = "irreversible" if not tool_adapter.reversible else "needs confirmation"
+    return f"{tool_adapter.name} ({what}) with: {names}"

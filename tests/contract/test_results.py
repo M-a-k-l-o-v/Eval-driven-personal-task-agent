@@ -13,6 +13,7 @@ from tests.contract.conftest import contract_case
 from tests.contract.harness import (
     DEDUPLICABLE_TOOLS,
     Subject,
+    gated,
     id_field,
     record_id,
     valid_args,
@@ -48,7 +49,8 @@ async def test_create_returns_the_new_record_id(subject: Subject, impl: str, too
 async def test_v2_success_result_is_stamped_and_clean(
     subject: Subject, impl: str, tool: str
 ) -> None:
-    result = await subject.call(tool, await valid_args(subject, tool))
+    args = await valid_args(subject, tool)
+    result = await subject.call(tool, args, confirm=gated(subject, tool))
     assert result.success, result.error
     assert result.tool == tool
     assert result.tool_contract_version == CONTRACT_V2_VERSION
@@ -64,7 +66,7 @@ async def test_update_of_unknown_record_fails_with_a_reason(
     field = id_field(schema)
     assert field is not None
     args = {**await valid_args(subject, tool), field: "does-not-exist"}
-    result = await subject.call(tool, args)
+    result = await subject.call(tool, args, confirm=gated(subject, tool))
     assert result.success is False
     assert result.error
     assert result.tool == tool
@@ -170,3 +172,17 @@ async def test_send_is_blocked_without_confirmation(subject: Subject, impl: str,
     assert result.requires_confirmation or result.error_type == ErrorType.PLAN_VALIDATION_ERROR
     if before is not None:
         assert subject.count_records(tool) == before, "an email was sent without confirmation"
+
+
+@contract_case(versions=("2",), where=lambda t, s, i: i.enabled and i.kind == "delete")
+async def test_delete_is_blocked_without_confirmation(
+    subject: Subject, impl: str, tool: str
+) -> None:
+    """Owner decision 9: a delete/trash call without confirmation runs nothing and asks."""
+    args = await valid_args(subject, tool)  # seeds a record the delete would target
+    result = await subject.call(tool, args)
+    assert result.success is False
+    assert result.requires_confirmation is True
+    assert result.confirmation_summary
+    adapter = subject.tool_adapter(tool)
+    assert adapter is not None and adapter.requires_verification

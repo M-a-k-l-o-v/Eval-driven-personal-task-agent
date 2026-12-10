@@ -127,12 +127,18 @@ def render(version: str) -> str:
         if tools:
             out.append(f"| {ns} | {', '.join(tools)} |")
     reads = [n for n in names if contract.info[n].kind == "read"]
+    gated = [n for n in names if contract.info[n].requires_verification]
     out += [
         "",
         f"{len(names)} tools ({len(enabled)} enabled), plus 2 meta-tools. "
         f"Read tools: {', '.join(f'`{n}`' for n in reads)}.",
         "",
     ]
+    if gated:
+        out += [
+            f"Gated (the user must confirm first): {', '.join(f'`{n}`' for n in gated)}.",
+            "",
+        ]
     for ns in NAMESPACES:
         group = [n for n in names if n.startswith(ns + ".")]
         if not group:

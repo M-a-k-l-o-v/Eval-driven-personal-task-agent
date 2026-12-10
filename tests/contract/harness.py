@@ -239,3 +239,12 @@ async def valid_args(subject: Subject, tool: str) -> dict[str, Any]:
 
 def info_for(subject: Subject, tool: str) -> ToolInfo:
     return subject.contract.info[tool]
+
+
+def gated(subject: Subject, tool: str) -> bool:
+    """True if `tool` must pass the confirmation gate (irreversible writes and deletes).
+
+    Cases that test something other than the gate call such a tool WITH confirmation, so the
+    call reaches the tool adapter (argument checks, not-found, result shape).
+    """
+    return subject.contract.info[tool].requires_verification

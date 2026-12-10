@@ -9,7 +9,12 @@ import pytest
 from baymax.core.adapters.protocol import ToolContext
 from baymax.core.contracts import ActionLogEntry, ErrorType, ToolCallResult, ToolCallStep
 from baymax.real_tools.config import GmailConfig
-from baymax.real_tools.gmail import GmailCreateDraft, GmailFindContact, GmailSendEmail
+from baymax.real_tools.gmail import (
+    GmailCreateDraft,
+    GmailDeleteDraft,
+    GmailFindContact,
+    GmailSendEmail,
+)
 
 from .fakes import SECRET_TOKEN, FakeAuth, FakeTransport, resp, timeout
 
@@ -230,3 +235,22 @@ async def test_send_email_is_disabled_and_never_touches_transport():
     assert t.requests == [] and tool.enabled is False
     assert (tool.kind, tool.reversible, tool.requires_verification) == ("write", False, True)
     assert "SECRET-BODY-TEXT" not in repr(result)
+
+
+# ---- delete_draft (owner decision 9) --------------------------------------
+
+
+async def test_delete_draft_request_flags_and_errors():
+    tool, t = make(GmailDeleteDraft, resp(204), resp(404))
+    assert (tool.kind, tool.reversible, tool.requires_verification, tool.deletes) == (
+        "write",
+        False,
+        True,
+        True,
+    )
+    result = await tool.execute({"draft_id": "r/1"}, CTX)
+    assert result.success and result.external_id == "r/1" and result.data == {"draft_id": "r/1"}
+    assert (t.requests[0].method, t.requests[0].url) == ("DELETE", f"{GMAIL}/drafts/r%2F1")
+    missing = await tool.execute({"draft_id": "gone"}, CTX)
+    assert missing.error_type == ErrorType.NOT_FOUND
+    assert tool.summarize({"draft_id": "r-1"}) == "Delete email draft r-1 permanently"

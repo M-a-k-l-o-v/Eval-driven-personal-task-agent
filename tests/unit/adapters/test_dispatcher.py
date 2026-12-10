@@ -258,6 +258,27 @@ def test_hand_written_adapter_cannot_skip_gate():
         AdapterDispatcher([send], CTX)
 
 
+def test_delete_tool_is_always_gated_even_if_reversible():
+    trash = ScriptedToolAdapter(
+        name="notion.trash_page", kind="write", reversible=True, deletes=True
+    )
+    assert trash.requires_verification
+    trash.requires_verification = False
+    with pytest.raises(ValueError, match="requires_verification"):
+        AdapterDispatcher([trash], CTX)
+
+
+async def test_gate_blocks_reversible_delete_without_token():
+    trash = ScriptedToolAdapter(
+        name="notion.trash_page", kind="write", reversible=True, deletes=True
+    )
+    d, _ = make([trash])
+    result = await d(step("notion.trash_page", page_id="p1"))
+    assert result.requires_confirmation and not result.success
+    assert trash.calls == 0 and d.action_log == []
+    assert result.confirmation_summary == "notion.trash_page (needs confirmation) with: page_id"
+
+
 async def test_gate_blocks_without_token():
     send = ScriptedToolAdapter(name="gmail.send_email", kind="write", reversible=False)
     d, _ = make([send])

@@ -18,7 +18,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from baymax.core.contracts import ErrorType, ToolCallResult
 from baymax.core.tools.registry import TOOL_CONTRACT_V1, TOOL_CONTRACT_V2, ToolInfo
 from tests.contract.conftest import contract_case
-from tests.contract.harness import Subject, minimal_args, sample_value, valid_args
+from tests.contract.harness import Subject, gated, minimal_args, sample_value, valid_args
 
 BAD_DATE_TIMES = [
     "2030-01-15T10:00:00",  # no offset
@@ -97,7 +97,7 @@ async def _reject_all(
     """Each variant must be rejected, and a rejected create must not leave a record behind."""
     before = subject.count_records(tool)
     for label, args in variants:
-        result = await subject.call(tool, args)
+        result = await subject.call(tool, args, confirm=gated(subject, tool))
         assert_rejected(subject, result, f"{tool} {label}")
     assert subject.count_records(tool) == before, f"{tool}: a rejected call left a record"
 
@@ -140,7 +140,7 @@ def test_samples_validate_and_bad_values_do_not(contract: dict[str, dict[str, An
 @contract_case(where=lambda t, s, i: i.enabled)
 async def test_valid_minimal_args_accepted(subject: Subject, impl: str, tool: str) -> None:
     args = await valid_args(subject, tool)
-    result = await subject.call(tool, args)
+    result = await subject.call(tool, args, confirm=gated(subject, tool))
     assert result.success, f"{tool}: {result.error}"
     assert result.tool == tool
 
@@ -174,7 +174,9 @@ async def test_unknown_extra_field_follows_additional_properties(
 ) -> None:
     schema = subject.contract.schemas[tool]
     base = await valid_args(subject, tool)
-    result = await subject.call(tool, {**base, "unknown_extra_field": "x"})
+    result = await subject.call(
+        tool, {**base, "unknown_extra_field": "x"}, confirm=gated(subject, tool)
+    )
     if schema.get("additionalProperties", True) is False:
         assert_rejected(subject, result, f"{tool} with an unknown field")
     else:

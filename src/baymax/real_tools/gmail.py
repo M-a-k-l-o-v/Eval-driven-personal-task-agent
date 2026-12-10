@@ -140,6 +140,30 @@ class GmailCreateDraft(RealToolAdapter):
         self._google.check(PROVIDER, resp, ok=(200, 204, 404))
 
 
+class GmailDeleteDraft(RealToolAdapter):
+    """`gmail.delete_draft`: permanent delete (no trash), so not reversible; always gated."""
+
+    def __init__(
+        self,
+        transport: HttpTransport,
+        auth: AccessTokenProvider,
+        config: GmailConfig,
+        *,
+        timeout_s: float = 15.0,
+    ) -> None:
+        super().__init__("gmail.delete_draft", timeout_s=timeout_s, idempotent=False)
+        self._google = GoogleClient(transport, auth)
+
+    def summarize(self, args: dict[str, Any]) -> str:
+        return f"Delete email draft {args.get('draft_id', '?')} permanently"
+
+    async def _execute(self, args: dict[str, Any], ctx: ToolContext) -> ToolCallResult:
+        draft_id: str = args["draft_id"]
+        resp = await self._google.call("DELETE", f"{GMAIL_BASE}/drafts/{path_segment(draft_id)}")
+        self._google.check(PROVIDER, resp, ok=(200, 204))
+        return self._ok({"draft_id": draft_id}, draft_id)
+
+
 class GmailFindContact(RealToolAdapter):
     def __init__(
         self,

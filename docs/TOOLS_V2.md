@@ -13,12 +13,14 @@ Meta-tool text version: `meta-tools/2` (`src/baymax/core/meta_tools.py`).
 
 | Namespace | Tools |
 |---|---|
-| calendar | `calendar.create_event`, `calendar.update_event`, `calendar.list_events` |
+| calendar | `calendar.create_event`, `calendar.update_event`, `calendar.list_events`, `calendar.delete_event` |
 | notion | `notion.create_task`, `notion.update_task`, `notion.query_tasks` |
-| gmail | `gmail.find_contact`, `gmail.create_draft`, `gmail.send_email` |
+| gmail | `gmail.find_contact`, `gmail.create_draft`, `gmail.send_email`, `gmail.delete_draft` |
 | clipboard | `clipboard.read`, `clipboard.write` |
 
-11 tools (10 enabled), plus 2 meta-tools. Read tools: `calendar.list_events`, `notion.query_tasks`, `gmail.find_contact`, `clipboard.read`.
+13 tools (12 enabled), plus 2 meta-tools. Read tools: `calendar.list_events`, `notion.query_tasks`, `gmail.find_contact`, `clipboard.read`.
+
+Gated (the user must confirm first): `calendar.delete_event`, `gmail.send_email`, `gmail.delete_draft`.
 
 ## calendar
 
@@ -60,6 +62,16 @@ Flags: kind: read; max 20 results; window <= 31 days.
 | time_min | string, format `date-time` | yes |
 | time_max | string, format `date-time` | yes |
 | query | string | no |
+
+### `calendar.delete_event`
+
+Delete an event. `event_id` comes from `calendar.list_events` or an earlier call in the same request. Always asks the user to confirm first.
+
+Flags: kind: delete; requires verification; NOT reversible.
+
+| Arg | Type | Required |
+|---|---|---|
+| event_id | string, min length 1 | yes |
 
 ## notion
 
@@ -136,6 +148,16 @@ Flags: kind: send; DISABLED (`enabled=False`); requires verification; NOT revers
 | recipient | string, format `email` | yes |
 | body | string, min length 1 | yes |
 | subject | string | no |
+
+### `gmail.delete_draft`
+
+Delete an email draft permanently. `draft_id` comes from `gmail.create_draft` in the same request. Always asks the user to confirm first.
+
+Flags: kind: delete; requires verification; NOT reversible.
+
+| Arg | Type | Required |
+|---|---|---|
+| draft_id | string, min length 1 | yes |
 
 ## clipboard
 
