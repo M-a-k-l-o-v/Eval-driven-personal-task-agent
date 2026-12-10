@@ -39,14 +39,33 @@ V1_NOTES = """## Notes on the v1 fake tool adapters
 """
 
 
+def _kind(prop: dict[str, Any]) -> str:
+    kind = prop.get("type", "any")
+    return " or ".join(kind) if isinstance(kind, list) else str(kind)
+
+
 def _type_str(prop: dict[str, Any]) -> str:
-    parts = [str(prop.get("type", "any"))]
+    parts = [_kind(prop)]
     if "enum" in prop:
         parts = ["one of " + ", ".join(f"`{v}`" for v in prop["enum"])]
+    if isinstance(prop.get("items"), dict):
+        items = prop["items"]
+        item = f"array of {_kind(items)}"
+        if "maxLength" in items:
+            item += f" (max length {items['maxLength']} each)"
+        parts = [item]
+    if isinstance(prop.get("additionalProperties"), dict):
+        parts = [f"object of {_kind(prop['additionalProperties'])} values"]
     if "minimum" in prop:
         parts.append(f">= {prop['minimum']}")
+    if "maximum" in prop:
+        parts.append(f"<= {prop['maximum']}")
     if "minLength" in prop:
         parts.append(f"min length {prop['minLength']}")
+    if "maxLength" in prop:
+        parts.append(f"max length {prop['maxLength']}")
+    if "minItems" in prop:
+        parts.append(f"{prop['minItems']} to {prop.get('maxItems', 'any')} items")
     if "format" in prop:
         parts.append(f"format `{prop['format']}`")
     if "description" in prop:

@@ -46,8 +46,18 @@ def bad_values(name: str, prop: dict[str, Any]) -> list[Any]:
         out += BAD_TIME_ZONES
     if "minimum" in prop:
         out += sorted({prop["minimum"] - 1, 0, -5})
+    if "maximum" in prop:
+        out.append(prop["maximum"] + 1)
     if prop.get("minLength"):
         out.append("")
+    if "maxLength" in prop:
+        out.append("x" * (prop["maxLength"] + 1))
+    if prop.get("minItems"):
+        out.append([])
+    if "maxItems" in prop:
+        out.append(["x"] * (prop["maxItems"] + 1))
+    if prop.get("type") == "array" and prop.get("items", {}).get("minLength"):
+        out.append([""])
     return out
 
 
@@ -57,6 +67,10 @@ def wrong_type_values(prop: dict[str, Any]) -> list[Any]:
         return ["not-in-enum", 5]
     if prop.get("type") == "integer":
         return ["thirty", 1.5]
+    if prop.get("type") == "array":
+        return [123, "not a list"]
+    if prop.get("type") == "object":
+        return [123, ["a", "list"], {"name": ["a", "list"]}]  # last: value of the wrong type
     return [123, ["a", "list"]]
 
 

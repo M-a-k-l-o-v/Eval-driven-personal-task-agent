@@ -14,13 +14,13 @@ Meta-tool text version: `meta-tools/2` (`src/baymax/core/meta_tools.py`).
 | Namespace | Tools |
 |---|---|
 | calendar | `calendar.create_event`, `calendar.update_event`, `calendar.list_events`, `calendar.delete_event` |
-| notion | `notion.create_task`, `notion.update_task`, `notion.query_tasks` |
+| notion | `notion.create_task`, `notion.update_task`, `notion.query_tasks`, `notion.search`, `notion.get_page`, `notion.get_page_content`, `notion.create_page`, `notion.update_page`, `notion.append_content`, `notion.trash_page`, `notion.restore_page`, `notion.add_comment`, `notion.list_comments` |
 | gmail | `gmail.find_contact`, `gmail.create_draft`, `gmail.send_email`, `gmail.delete_draft` |
 | clipboard | `clipboard.read`, `clipboard.write` |
 
-13 tools (12 enabled), plus 2 meta-tools. Read tools: `calendar.list_events`, `notion.query_tasks`, `gmail.find_contact`, `clipboard.read`.
+23 tools (22 enabled), plus 2 meta-tools. Read tools: `calendar.list_events`, `notion.query_tasks`, `notion.search`, `notion.get_page`, `notion.get_page_content`, `notion.list_comments`, `gmail.find_contact`, `clipboard.read`.
 
-Gated (the user must confirm first): `calendar.delete_event`, `gmail.send_email`, `gmail.delete_draft`.
+Gated (the user must confirm first): `calendar.delete_event`, `notion.trash_page`, `notion.add_comment`, `gmail.send_email`, `gmail.delete_draft`.
 
 ## calendar
 
@@ -111,6 +111,114 @@ Flags: kind: read; max 20 results.
 | status | one of `open`, `done` | no |
 | due_before | string, format `date`, ISO date YYYY-MM-DD | no |
 | title_contains | string | no |
+
+### `notion.search`
+
+Find pages and data sources by title; returns id, title, type, url.
+
+Flags: kind: read; max 20 results.
+
+| Arg | Type | Required |
+|---|---|---|
+| query | string | yes |
+| filter | one of `page`, `data_source` | no |
+
+### `notion.get_page`
+
+Read a page: title, properties as plain values, url. No body; use `notion.get_page_content` for that.
+
+Flags: kind: read.
+
+| Arg | Type | Required |
+|---|---|---|
+| page_id | string, min length 1 | yes |
+
+### `notion.get_page_content`
+
+Plain text of a page's top-level blocks.
+
+Flags: kind: read; max_blocks <= 100, default 50.
+
+| Arg | Type | Required |
+|---|---|---|
+| page_id | string, min length 1 | yes |
+| max_blocks | integer, >= 1, <= 100 | no |
+
+### `notion.create_page`
+
+Create a page with optional paragraphs. Without `parent_page_id` it goes under the configured default parent.
+
+Flags: kind: create; reversible.
+
+| Arg | Type | Required |
+|---|---|---|
+| title | string, min length 1 | yes |
+| parent_page_id | string, min length 1 | no |
+| content | array of string (max length 2000 each), 1 to 100 items, Plain text paragraphs, one per item | no |
+
+### `notion.update_page`
+
+Change a page's title and/or properties. Only properties the operator configured can be set. `page_id` comes from `notion.search` or an earlier call.
+
+Flags: kind: update; reversible.
+
+| Arg | Type | Required |
+|---|---|---|
+| page_id | string, min length 1 | yes |
+| title | string, min length 1 | no |
+| properties | object of string or number or boolean values, Property name -> plain value (text, number, true/false, option name, or ISO date) | no |
+
+### `notion.append_content`
+
+Append paragraphs to the end of a page.
+
+Flags: kind: update; reversible; max 100 paragraphs.
+
+| Arg | Type | Required |
+|---|---|---|
+| page_id | string, min length 1 | yes |
+| content | array of string (max length 2000 each), 1 to 100 items, Plain text paragraphs, one per item | yes |
+
+### `notion.trash_page`
+
+Move a page to the Notion trash (restorable with `notion.restore_page`). Always asks the user to confirm first.
+
+Flags: kind: delete; requires verification; reversible.
+
+| Arg | Type | Required |
+|---|---|---|
+| page_id | string, min length 1 | yes |
+
+### `notion.restore_page`
+
+Restore a page from the Notion trash.
+
+Flags: kind: update; reversible.
+
+| Arg | Type | Required |
+|---|---|---|
+| page_id | string, min length 1 | yes |
+
+### `notion.add_comment`
+
+Post a comment on a page. Other people can see it and the API version in use cannot remove it, so it asks the user to confirm first.
+
+Flags: kind: send; requires verification; NOT reversible.
+
+| Arg | Type | Required |
+|---|---|---|
+| page_id | string, min length 1 | yes |
+| text | string, min length 1, max length 2000 | yes |
+
+### `notion.list_comments`
+
+List a page's comments; returns id, text, created_time.
+
+Flags: kind: read; max 20 results.
+
+| Arg | Type | Required |
+|---|---|---|
+| page_id | string, min length 1 | yes |
 
 ## gmail
 

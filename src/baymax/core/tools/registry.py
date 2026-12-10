@@ -142,6 +142,16 @@ _DUE_DATE = {
     "description": "ISO date YYYY-MM-DD",
 }
 _EMAIL = {"type": "string", "format": "email"}
+_NOTION_PAGE_ID = {"type": "string", "minLength": 1}
+# Notion rich text content is limited to 2000 characters per item and 100 blocks per
+# request, so one paragraph per item, at most 100 items.
+_PARAGRAPHS = {
+    "type": "array",
+    "items": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "minItems": 1,
+    "maxItems": 100,
+    "description": "Plain text paragraphs, one per item",
+}
 
 TOOL_CONTRACT_V2: dict[str, dict[str, Any]] = {
     "calendar.create_event": {
@@ -212,6 +222,88 @@ TOOL_CONTRACT_V2: dict[str, dict[str, Any]] = {
         "additionalProperties": False,
         "properties": {"event_id": {"type": "string", "minLength": 1}},
         "required": ["event_id"],
+    },
+    "notion.search": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "query": {"type": "string"},
+            "filter": {"type": "string", "enum": ["page", "data_source"]},
+        },
+        "required": ["query"],
+    },
+    "notion.get_page": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {"page_id": _NOTION_PAGE_ID},
+        "required": ["page_id"],
+    },
+    "notion.get_page_content": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "page_id": _NOTION_PAGE_ID,
+            "max_blocks": {"type": "integer", "minimum": 1, "maximum": 100},
+        },
+        "required": ["page_id"],
+    },
+    "notion.create_page": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "title": {"type": "string", "minLength": 1},
+            "parent_page_id": _NOTION_PAGE_ID,
+            "content": _PARAGRAPHS,
+        },
+        "required": ["title"],
+    },
+    "notion.update_page": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "page_id": _NOTION_PAGE_ID,
+            "title": {"type": "string", "minLength": 1},
+            "properties": {
+                "type": "object",
+                "additionalProperties": {"type": ["string", "number", "boolean"]},
+                "description": "Property name -> plain value (text, number, true/false, "
+                "option name, or ISO date)",
+            },
+        },
+        "required": ["page_id"],
+    },
+    "notion.append_content": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {"page_id": _NOTION_PAGE_ID, "content": _PARAGRAPHS},
+        "required": ["page_id", "content"],
+    },
+    "notion.trash_page": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {"page_id": _NOTION_PAGE_ID},
+        "required": ["page_id"],
+    },
+    "notion.restore_page": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {"page_id": _NOTION_PAGE_ID},
+        "required": ["page_id"],
+    },
+    "notion.add_comment": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "page_id": _NOTION_PAGE_ID,
+            "text": {"type": "string", "minLength": 1, "maxLength": 2000},
+        },
+        "required": ["page_id", "text"],
+    },
+    "notion.list_comments": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {"page_id": _NOTION_PAGE_ID},
+        "required": ["page_id"],
     },
     "gmail.find_contact": {
         "type": "object",
@@ -325,6 +417,56 @@ TOOL_INFO_V2: dict[str, ToolInfo] = {
     "notion.query_tasks": ToolInfo(
         "read",
         "List tasks, optionally filtered; returns id, title, status, due_date.",
+        limits="max 20 results",
+    ),
+    "notion.search": ToolInfo(
+        "read",
+        "Find pages and data sources by title; returns id, title, type, url.",
+        limits="max 20 results",
+    ),
+    "notion.get_page": ToolInfo(
+        "read",
+        "Read a page: title, properties as plain values, url. No body; use "
+        "`notion.get_page_content` for that.",
+    ),
+    "notion.get_page_content": ToolInfo(
+        "read",
+        "Plain text of a page's top-level blocks.",
+        limits="max_blocks <= 100, default 50",
+    ),
+    "notion.create_page": ToolInfo(
+        "create",
+        "Create a page with optional paragraphs. Without `parent_page_id` it goes under "
+        "the configured default parent.",
+    ),
+    "notion.update_page": ToolInfo(
+        "update",
+        "Change a page's title and/or properties. Only properties the operator configured "
+        "can be set. `page_id` comes from `notion.search` or an earlier call.",
+    ),
+    "notion.append_content": ToolInfo(
+        "update",
+        "Append paragraphs to the end of a page.",
+        limits="max 100 paragraphs",
+    ),
+    "notion.trash_page": ToolInfo(
+        "delete",
+        "Move a page to the Notion trash (restorable with `notion.restore_page`). "
+        "Always asks the user to confirm first.",
+        requires_verification=True,
+        reversible=True,
+    ),
+    "notion.restore_page": ToolInfo("update", "Restore a page from the Notion trash."),
+    "notion.add_comment": ToolInfo(
+        "send",
+        "Post a comment on a page. Other people can see it and the API version in use "
+        "cannot remove it, so it asks the user to confirm first.",
+        requires_verification=True,
+        reversible=False,
+    ),
+    "notion.list_comments": ToolInfo(
+        "read",
+        "List a page's comments; returns id, text, created_time.",
         limits="max 20 results",
     ),
     "gmail.find_contact": ToolInfo(

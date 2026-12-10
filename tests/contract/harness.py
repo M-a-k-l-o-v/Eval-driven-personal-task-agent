@@ -175,7 +175,11 @@ def sample_value(name: str, prop: dict[str, Any]) -> Any:
         return (_SAMPLE_START + timedelta(days=1)).isoformat()
     kind = prop.get("type")
     if kind == "integer":
-        return max(int(prop.get("minimum", 1)), 30)
+        return min(max(int(prop.get("minimum", 1)), 30), int(prop.get("maximum", 30)))
+    if kind == "array":  # e.g. paragraphs: one schema-valid item
+        return [sample_value(f"{name} item", prop.get("items", {"type": "string"}))]
+    if kind == "object":  # e.g. a property map: empty is valid and changes nothing
+        return {}
     if kind == "string":
         fmt = prop.get("format")
         if fmt == "email" or name == "recipient":  # v1 documents it as an address, schema silent

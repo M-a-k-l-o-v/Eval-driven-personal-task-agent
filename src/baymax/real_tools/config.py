@@ -20,6 +20,12 @@ def _default_status_map() -> Mapping[str, str]:
     return {"open": "Not started", "done": "Done"}
 
 
+# Notion property types `notion.update_page` may write from a plain value (owner decision 8).
+PAGE_PROPERTY_TYPES = frozenset(
+    {"rich_text", "number", "checkbox", "select", "status", "date", "url", "email", "phone_number"}
+)
+
+
 # Notion API version sent as the Notion-Version header (owner decision 7). Kept at
 # 2025-09-03; `archived` is a deprecated alias there and removed in 2026-03-11, so the tool
 # adapters only ever send `in_trash`.
@@ -37,12 +43,23 @@ class NotionConfig:
     # model value (open/done) -> this database's own option name
     status_map: Mapping[str, str] = field(default_factory=_default_status_map)
     api_version: str = NOTION_API_VERSION
+    # notion.create_page parent when the model gives no parent_page_id. None: such a call
+    # is rejected with ARGUMENT_TYPE_ERROR.
+    default_parent_page_id: str | None = None
+    # notion.update_page: the only properties the model may set, Notion property name ->
+    # Notion property type (one of PAGE_PROPERTY_TYPES). Empty: title only.
+    page_properties: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not self.data_source_id:
             raise ValueError("data_source_id is required")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", self.api_version):
             raise ValueError("api_version must look like YYYY-MM-DD")
+        if self.default_parent_page_id is not None and not self.default_parent_page_id:
+            raise ValueError("default_parent_page_id must be None or a page id")
+        unknown = set(self.page_properties.values()) - PAGE_PROPERTY_TYPES
+        if unknown:
+            raise ValueError(f"page_properties has unsupported types: {sorted(unknown)}")
         if set(self.status_map) != {"open", "done"}:
             raise ValueError("status_map must have exactly the keys 'open' and 'done'")
 

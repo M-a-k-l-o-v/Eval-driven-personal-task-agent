@@ -96,6 +96,16 @@ def test_v2_tool_set() -> None:
         "notion.create_task",
         "notion.update_task",
         "notion.query_tasks",
+        "notion.search",
+        "notion.get_page",
+        "notion.get_page_content",
+        "notion.create_page",
+        "notion.update_page",
+        "notion.append_content",
+        "notion.trash_page",
+        "notion.restore_page",
+        "notion.add_comment",
+        "notion.list_comments",
         "calendar.delete_event",
         "gmail.find_contact",
         "gmail.create_draft",
@@ -111,7 +121,8 @@ def test_v2_delete_tools_are_always_gated() -> None:
     """Owner decision 9: every delete/trash tool requires verification, reversible or not."""
     info = get_contract("2").info
     deletes = {n for n, i in info.items() if i.kind == "delete"}
-    assert {"calendar.delete_event", "gmail.delete_draft"} <= deletes
+    assert {"calendar.delete_event", "gmail.delete_draft", "notion.trash_page"} <= deletes
+    assert info["notion.trash_page"].reversible  # restorable, and still gated
     for name in TOOL_CONTRACT_V2:
         if "delete" in name or "trash" in name or "cancel" in name:
             assert name in deletes, name
@@ -206,3 +217,29 @@ def test_meta_tool_versions_differ_only_in_refuse_text() -> None:
     assert v1[1]["parameters"] == v2[1]["parameters"]
     with pytest.raises(ValueError):
         meta_tool_specs("meta-tools/9")
+
+
+def test_v2_notion_page_tools_take_no_config_values() -> None:
+    """Data source id, property mapping and default parent come from config (decision 8)."""
+    for name, schema in TOOL_CONTRACT_V2.items():
+        if name.startswith("notion."):
+            props = set(schema["properties"])
+            assert not props & {"data_source_id", "database_id", "parent", "property_map"}, name
+    assert "parent_page_id" not in TOOL_CONTRACT_V2["notion.create_page"]["required"]
+
+
+def test_v2_notion_limits() -> None:
+    v = _validator("notion.get_page_content")
+    assert not list(v.iter_errors({"page_id": "p", "max_blocks": 100}))
+    assert list(v.iter_errors({"page_id": "p", "max_blocks": 101}))
+    v = _validator("notion.append_content")
+    assert not list(v.iter_errors({"page_id": "p", "content": ["a"] * 100}))
+    assert list(v.iter_errors({"page_id": "p", "content": ["a"] * 101}))
+    assert list(v.iter_errors({"page_id": "p", "content": []}))
+    v = _validator("notion.search")
+    assert list(v.iter_errors({"query": "x", "filter": "database"}))  # 2025-09-03 name
+    v = _validator("notion.update_page")
+    assert not list(v.iter_errors({"page_id": "p", "properties": {"Done": True, "Est": 3}}))
+    assert list(v.iter_errors({"page_id": "p", "properties": {"Tags": ["a"]}}))
+    info = get_contract("2").info
+    assert info["notion.add_comment"].requires_verification  # irreversible on 2025-09-03
