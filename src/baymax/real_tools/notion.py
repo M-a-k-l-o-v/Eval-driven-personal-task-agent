@@ -655,6 +655,11 @@ class NotionAppendContent(_NotionPageAdapter):
 class NotionTrashPage(_NotionPageAdapter):
     """`notion.trash_page`: reversible (restore), but always gated (owner decision 9)."""
 
+    confirmation_reason = (
+        "This moves the page to Notion's trash. It can be restored from the "
+        "trash until it is emptied."
+    )
+
     def __init__(
         self,
         transport: HttpTransport,
@@ -697,6 +702,11 @@ class NotionRestorePage(_NotionPageAdapter):
 
 class NotionAddComment(_NotionPageAdapter):
     """`notion.add_comment`: irreversible on 2025-09-03 (no delete endpoint), so gated (D2)."""
+
+    confirmation_reason = (
+        "Notion comments can't be deleted through the API version BAYMAX uses "
+        "(2025-09-03), so once posted this comment can't be undone."
+    )
 
     def __init__(
         self,

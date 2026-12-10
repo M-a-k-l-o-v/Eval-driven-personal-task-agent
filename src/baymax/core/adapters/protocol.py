@@ -141,3 +141,17 @@ def summarize_call(tool_adapter: ToolAdapter, args: dict[str, Any]) -> str:
     names = ", ".join(sorted(args)) or "no arguments"
     what = "irreversible" if not tool_adapter.reversible else "needs confirmation"
     return f"{tool_adapter.name} ({what}) with: {names}"
+
+
+def confirmation_reason(tool_adapter: ToolAdapter) -> str:
+    """Why this call needs the user's confirmation, for the model's reply to the user.
+
+    A tool adapter may set a `confirmation_reason` attribute with a specific reason.
+    Otherwise the reason is derived from its flags.
+    """
+    custom = getattr(tool_adapter, "confirmation_reason", None)
+    if isinstance(custom, str) and custom:
+        return custom
+    if not tool_adapter.reversible:
+        return "This action can't be undone once it runs."
+    return "This action changes or removes your data, so it needs your confirmation first."

@@ -143,6 +143,10 @@ class GmailCreateDraft(RealToolAdapter):
 class GmailDeleteDraft(RealToolAdapter):
     """`gmail.delete_draft`: permanent delete (no trash), so not reversible; always gated."""
 
+    confirmation_reason = (
+        "Deleting a Gmail draft is permanent through the API, so the draft can't be recovered."
+    )
+
     def __init__(
         self,
         transport: HttpTransport,

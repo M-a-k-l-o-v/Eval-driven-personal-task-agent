@@ -277,6 +277,8 @@ async def test_gate_blocks_reversible_delete_without_token():
     assert result.requires_confirmation and not result.success
     assert trash.calls == 0 and d.action_log == []
     assert result.confirmation_summary == "notion.trash_page (needs confirmation) with: page_id"
+    assert result.confirmation_reason is not None
+    assert "confirmation" in result.confirmation_reason
 
 
 async def test_gate_blocks_without_token():

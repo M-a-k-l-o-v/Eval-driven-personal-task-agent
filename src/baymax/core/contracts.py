@@ -191,6 +191,8 @@ class ToolCallResult(BaseModel):
     # Set when the verification gate (ADR 0009) blocked execution.
     requires_confirmation: bool = False
     confirmation_summary: str | None = None
+    # Why confirmation is needed, worded for the user-facing reply (e.g. "this can't be undone").
+    confirmation_reason: str | None = None
     # confirmation_digest(tool, args) of the blocked call: send it back as
     # ToolContext.confirmation_token to run exactly that call (owner decision 10).
     confirmation_digest: str | None = None

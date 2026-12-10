@@ -260,6 +260,11 @@ class CalendarDeleteEvent(_CalendarAdapter):
     uncommitted side effect instead of guessing.
     """
 
+    confirmation_reason = (
+        "Deleting a calendar event can't be undone: a recreated event would be "
+        "a new event with a new id."
+    )
+
     def __init__(
         self,
         transport: HttpTransport,

@@ -27,6 +27,7 @@ from baymax.core.adapters.protocol import (
     ToolAdapter,
     ToolContext,
     confirmation_digest,
+    confirmation_reason,
     requires_verification_for,
     summarize_call,
 )
@@ -181,6 +182,7 @@ class AdapterDispatcher:
                         ),
                         requires_confirmation=True,
                         confirmation_summary=summarize_call(tool_adapter, step.arguments),
+                        confirmation_reason=confirmation_reason(tool_adapter),
                         confirmation_digest=digest,
                     )
                 )
