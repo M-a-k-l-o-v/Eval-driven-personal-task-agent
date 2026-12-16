@@ -374,8 +374,6 @@ the code does. They are facts about `main` @ `fe79aba`, not criticism.
    scenarios are still on `tool-contract/1`, so `BAYMAX_TOOL_BACKEND=real` has no model trained for it.
 9. **The registry has one entry** (`gpt-4o-mini`). The fine-tuned model has no entry yet, and the
    `mlx_compatible` and `mlx_artifact_path` fields it needs are unset.
-10. **ADR statuses lag the code.** Several ADRs implemented in code still read "Proposed"
-    ([§13](#13-decisions-log-adrs)).
 
 ---
 
@@ -386,17 +384,17 @@ One file per decision in [`decisions/`](decisions/), using the [template](decisi
 | ADR | Title | Status in file |
 |---|---|---|
 | [0001](decisions/0001-agent-loop-pattern.md) | Agent loop pattern | Confirmed |
-| [0002](decisions/0002-tool-call-schema.md) | Tool-call schema and contract | Proposed |
+| [0002](decisions/0002-tool-call-schema.md) | Tool-call schema and contract | Accepted |
 | [0003](decisions/0003-scenario-format.md) | Scenario format and eval fixtures | Confirmed |
-| [0004](decisions/0004-base-model-choice.md) | Base model choice and baseline ladder | Proposed |
-| [0005](decisions/0005-inference-backend.md) | Inference backend (swappable abstraction) | Proposed |
-| [0006](decisions/0006-trace-format.md) | Trace format | Proposed |
+| [0004](decisions/0004-base-model-choice.md) | Base model choice and baseline ladder | Accepted |
+| [0005](decisions/0005-inference-backend.md) | Inference backend (swappable abstraction) | Accepted |
+| [0006](decisions/0006-trace-format.md) | Trace format | Accepted for v1 (OpenTelemetry deferred) |
 | [0007](decisions/0007-state-store.md) | State store | Deferred to v2 |
 | [0008](decisions/0008-eval-judge-protocol.md) | Eval judge protocol | Accepted |
-| [0009](decisions/0009-abort-and-rollback.md) | Abort and rollback | Proposed (rollback execution deferred) |
-| [0010](decisions/0010-telemetry.md) | Telemetry | Proposed |
-| [0011](decisions/0011-backend-interface-v2.md) | Backend interface v2 | Proposed |
-| [0012](decisions/0012-model-registry.md) | Model registry | Proposed |
+| [0009](decisions/0009-abort-and-rollback.md) | Abort and rollback | Accepted for v1 contract (rollback execution deferred) |
+| [0010](decisions/0010-telemetry.md) | Telemetry | Accepted |
+| [0011](decisions/0011-backend-interface-v2.md) | Backend interface v2 | Accepted |
+| [0012](decisions/0012-model-registry.md) | Model registry | Accepted |
 | [0013](decisions/0013-tool-contract-v2.md) | Tool contract v2 (real tools) | Accepted and implemented |
 | [0014](decisions/0014-tool-execution-semantics.md) | Tool execution semantics | Accepted and implemented |
 | [0015](decisions/0015-tool-auth-and-privacy.md) | Real-tool auth and trace privacy | Accepted and implemented |

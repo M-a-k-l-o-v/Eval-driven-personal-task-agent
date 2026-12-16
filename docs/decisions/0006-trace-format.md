@@ -1,6 +1,6 @@
 # ADR 0006 — Trace format
 
-**Status**: Proposed (pending Ronin discussion per [RONIN_SYNC.txt](../../RONIN_SYNC.txt) Tier 1 #1)
+**Status**: Accepted for v1 (confirmed by Marv 2026-12-16); OpenTelemetry format deferred to v2 pending discussion with Ronin (per [RONIN_SYNC.txt](../../RONIN_SYNC.txt) Tier 1 #1)
 **Date**: 2026-06-20
 **Author**: Marv
 **Related**: [ADR 0002](0002-tool-call-schema.md), [ADR 0010](0010-telemetry.md), [docs/DEFERRED.md](../DEFERRED.md), [src/baymax/telemetry/logger.py](../../src/baymax/telemetry/logger.py)

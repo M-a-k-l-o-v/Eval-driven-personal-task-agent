@@ -1,6 +1,6 @@
 # ADR 0010 — Telemetry
 
-**Status**: Proposed (Marv to confirm)
+**Status**: Accepted (confirmed by Marv 2026-12-16)
 **Date**: 2026-06-20
 **Author**: Marv
 **Related**: [ADR 0002](0002-tool-call-schema.md), [ADR 0006](0006-trace-format.md), [ADR 0007](0007-state-store.md), [src/baymax/telemetry/logger.py](../../src/baymax/telemetry/logger.py)
