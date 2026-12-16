@@ -20,7 +20,7 @@ See [docs/PROJECT.md](docs/PROJECT.md) for the full "what BAYMAX is and isn't."
 
 ## What it doesn't do (honest scope)
 
-- **No real API integration** — fake adapters only. Not connected to your real Google Calendar / Gmail / Notion.
+- **Not trained or evaluated on real tools** — the eval and the fine-tune use the in-memory fake adapters (`tool-contract/1`). Real Notion / Google Calendar / Gmail / clipboard adapters exist (ADRs 0013-0015, `BAYMAX_TOOL_BACKEND=real`) but are only unit-tested against fake transports, never run against live APIs.
 - **Not a daily-driver assistant** — response quality too low to trust for real actions
 - **No menu bar app / voice / chat UI** — REST endpoint only (`POST /invoke`)
 - **No context memory across requests** — each request stateless
@@ -52,7 +52,7 @@ Parts of this project were built with AI assistance (Claude, including Claude Co
 | [docs/PROJECT.md](docs/PROJECT.md) | What BAYMAX is (and isn't) — the framing doc |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design |
 | [docs/OWNERSHIP.md](docs/OWNERSHIP.md) | Module ownership + PR rules |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Timeline to ship (~5 weeks from 2026-08-24) |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Todo list (checked against commit history) |
 | [docs/BACKEND_FLOW.md](docs/BACKEND_FLOW.md) | Backend + agent design diagrams |
 | [docs/BENCHMARKING.md](docs/BENCHMARKING.md) | Eval methodology + results |
 | [docs/SCORING.md](docs/SCORING.md) | Deterministic scoring rules |

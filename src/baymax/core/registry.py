@@ -6,7 +6,8 @@ Each entry describes one model (base or fine-tune) that a backend may serve.
 Backends read a single entry at construction time (`load_registry_entry`)
 per ADR 0011 §7 (registry-driven metadata). The registry is single source
 of truth for model IDENTITY (id, base, adapter_path, provenance);
-benchmark scores live in `results/*.json` per METHODOLOGY §8.
+benchmark scores live in `results/*.json` (the old METHODOLOGY.md §8 rule,
+now in docs/PROJECT.md §4).
 
 Immutable model IDs (per RONIN_SYNC B3): retraining creates a new ID
 (`v1 → v2 → v3`); existing entries are never rewritten.

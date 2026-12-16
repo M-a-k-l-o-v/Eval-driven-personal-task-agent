@@ -3,13 +3,13 @@
 **Status**: Proposed (Marv to confirm)
 **Date**: 2026-06-20
 **Author**: Marv
-**Related**: [ADR 0001](0001-agent-loop-pattern.md), [ADR 0002](0002-tool-call-schema.md), [docs/WRITEUP_INFO.md](../WRITEUP_INFO.md), [src/baymax/service/inference.py](../../src/baymax/service/inference.py), [src/baymax/service/api.py](../../src/baymax/service/api.py)
+**Related**: [ADR 0001](0001-agent-loop-pattern.md), [ADR 0002](0002-tool-call-schema.md), docs/WRITEUP_INFO.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md)), [src/baymax/service/inference.py](../../src/baymax/service/inference.py), [src/baymax/service/api.py](../../src/baymax/service/api.py)
 
 ---
 
 ## Context
 
-The BAYMAX thesis (see [docs/WRITEUP_INFO.md](../WRITEUP_INFO.md)) is a head-to-head benchmark between GPT-4, Claude, and a fine-tuned Qwen 2.5 1.5B model on the same reproducible scenario suite. For that comparison to be apples-to-apples:
+The BAYMAX thesis (see docs/WRITEUP_INFO.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md))) is a head-to-head benchmark between GPT-4, Claude, and a fine-tuned Qwen 2.5 1.5B model on the same reproducible scenario suite. For that comparison to be apples-to-apples:
 
 1. The same agent loop (ADR 0001) and the same tool-call contract (ADR 0002) must run against every backend with no code changes elsewhere
 2. The inference layer must be a swappable component — the agent core does not import OpenAI, Anthropic, or MLX directly
@@ -116,4 +116,4 @@ why rejected — Anthropic's tool-use API differs structurally from OpenAI's fun
 - Anthropic tool use: https://docs.anthropic.com/en/docs/build-with-claude/tool-use
 - MLX-LM: https://github.com/ml-explore/mlx-examples/tree/main/llms
 - [ADR 0002](0002-tool-call-schema.md) for the boundary contract
-- [docs/WRITEUP_INFO.md](../WRITEUP_INFO.md) for the comparison thesis this abstraction serves
+- docs/WRITEUP_INFO.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md)) for the comparison thesis this abstraction serves

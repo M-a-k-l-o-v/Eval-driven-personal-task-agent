@@ -3,7 +3,7 @@
 **Status**: Proposed (Marv to confirm after review + open items resolved with Ronin)
 **Date**: 2026-08-21
 **Author**: Marv
-**Related**: [ADR 0004](0004-base-model-choice.md), [ADR 0011](0011-backend-interface-v2.md), [docs/METHODOLOGY.md](../METHODOLOGY.md) §8, [docs/BACKEND_FLOW.md](../BACKEND_FLOW.md) §6, [RONIN_SYNC.txt](../../RONIN_SYNC.txt) B-tier B2/B3/B4
+**Related**: [ADR 0004](0004-base-model-choice.md), [ADR 0011](0011-backend-interface-v2.md), docs/METHODOLOGY.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md) §4; § numbers cite the old file) §8, [docs/BACKEND_FLOW.md](../BACKEND_FLOW.md) §6, [RONIN_SYNC.txt](../../RONIN_SYNC.txt) B-tier B2/B3/B4
 
 ---
 
@@ -305,7 +305,7 @@ Sync with Ronin to confirm.
 
 - [ADR 0004](0004-base-model-choice.md) — Qwen 2.5 1.5B base choice
 - [ADR 0011](0011-backend-interface-v2.md) — backend that consumes this registry (§7)
-- [docs/METHODOLOGY.md](../METHODOLOGY.md) §8 — required fields policy, benchmark_score in results/ only rule
+- docs/METHODOLOGY.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md) §4; § numbers cite the old file) §8 — required fields policy, benchmark_score in results/ only rule
 - [docs/BACKEND_FLOW.md](../BACKEND_FLOW.md) §6 — registry lookup diagram
 - [RONIN_SYNC.txt](../../RONIN_SYNC.txt) B2, B3, B4 — Phase 2 locked decisions on registry
 - HuggingFace Hub model cards: https://huggingface.co/docs/hub/model-cards — future-migration target format

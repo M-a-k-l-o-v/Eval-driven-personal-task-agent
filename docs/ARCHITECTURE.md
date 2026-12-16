@@ -2,9 +2,7 @@
 
 **Status:** SCAFFOLD. Sections below contain prompts and TODO blocks. **You must fill these in yourselves.**
 
-Per Tadashi CV non-negotiable rule on AI usage:
-
-> Do not let AI own: project architecture, core algorithms, debugging first-pass thinking, data model design for important systems, performance reasoning, robotics or AI control logic you plan to claim as your strength.
+The design reasoning in this file is the owners' own (see [OWNERSHIP.md](OWNERSHIP.md), PR rule 6: you must be able to explain it line by line).
 
 This file is your responsibility. I have left the section headers, prompts, and reference patterns. The actual decisions, diagrams, schemas, and tradeoff reasoning must be written by Marv (Person 1 sections) and Ronin (Person 2 sections). Co-owners review.
 
@@ -68,7 +66,7 @@ When you fill in a TODO, delete the TODO marker and the surrounding prompt.
 > - idempotency key
 > - timeout / retry policy
 >
-> Commit the schema as `src/baymax/core/schemas/tool_call.schema.json`. Write it before any code uses it. The schema is the contract.
+> The tool schemas are the contract. They live in `src/baymax/core/tools/registry.py` (`TOOL_CONTRACT_V1`, `TOOL_CONTRACT_V2`); `docs/TOOLS.md` and `docs/TOOLS_V2.md` are generated from it.
 
 ### 3.2 Scenario format
 
@@ -148,7 +146,7 @@ When you fill in a TODO, delete the TODO marker and the surrounding prompt.
 > - Tool execution: P95 < 1000 ms
 > - Streaming token rate: ≥ 30 tok/s on M-series Mac
 >
-> Justify each number. Numbers without justification are fake metrics (CV violation).
+> Justify each number. Numbers without justification are fake metrics.
 
 ---
 
@@ -171,7 +169,7 @@ Each ADR ≤300 words: context, decision, alternatives considered, consequences.
 
 ## 10. Out of scope (anti-architecture)
 
-> **TODO (both):** List what this system explicitly does not do, and why. This is as important as the in-scope list. See [PROBLEM.md](PROBLEM.md) §"What BAYMAX v1 is NOT" — expand here.
+> **TODO (both):** List what this system explicitly does not do, and why. This is as important as the in-scope list. See [PROJECT.md](PROJECT.md) §2 (PROBLEM.md was folded into it on 2026-08-24) §"What BAYMAX v1 is NOT" — expand here.
 
 ---
 

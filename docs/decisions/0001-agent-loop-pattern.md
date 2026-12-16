@@ -139,4 +139,4 @@ why rejected - tightly linked to one provider's tool-use protocol; harder to swa
 - Plan-and-Execute style: LangChain "Plan-and-Execute Agents" docs
 - OpenAI tool-use: https://platform.openai.com/docs/guides/function-calling
 - Ronin's `AgentResponse` shape (boundary contract): `src/baymax/eval/scorer.py` on branch `feat/phase1-scenario-loader`
-- [docs/WRITEUP_INFO.md](../WRITEUP_INFO.md) for the broader thesis BAYMAX is testing
+- docs/WRITEUP_INFO.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md)) for the broader thesis BAYMAX is testing

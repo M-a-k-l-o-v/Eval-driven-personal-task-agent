@@ -3,7 +3,7 @@
 **Status**: Proposed
 **Date**: 2026-06-23
 **Author**: Ronin
-**Related**: [docs/ROADMAP.md](../ROADMAP.md), [docs/BENCHMARKING.md](../BENCHMARKING.md), [ADR 0005](0005-inference-backend.md), [docs/WRITEUP_INFO.md](../WRITEUP_INFO.md)
+**Related**: [docs/ROADMAP.md](../ROADMAP.md), [docs/BENCHMARKING.md](../BENCHMARKING.md), [ADR 0005](0005-inference-backend.md), docs/WRITEUP_INFO.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md))
 
 ---
 

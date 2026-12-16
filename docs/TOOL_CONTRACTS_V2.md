@@ -56,6 +56,8 @@ clarification. **Decided (§5)** (see `gmail.find_contact` below).
 
 ## 3. Proposed read tools (only if you choose read tools in C6)
 
+> Historical proposal as drafted on 27 Nov. The shipped set is the 23 tools in [TOOLS_V2.md](TOOLS_V2.md); `gmail.search_messages` was not added (see D4 below).
+
 Keep the surface small: each new tool is new training data and new eval scenarios.
 
 | Tool | Args | Returns | Limits |

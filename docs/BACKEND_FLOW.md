@@ -7,7 +7,7 @@
 **Related**:
 - ADR 0011 (backend interface v2 — to write)
 - ADR 0012 (model registry — to write, co-designed with 0011)
-- METHODOLOGY.md
+- METHODOLOGY.md (removed 2026-08-24; folded into PROJECT.md §4)
 - ARCHITECTURE.md
 
 ---
@@ -451,7 +451,7 @@ Called out so they're not confused with the current design:
 - **Streaming inference** (A5) — deferred to v2; new `plan_task_stream()` method when added, does not break v1 callers
 - **State store beyond in-memory** — ADR 0007 downgraded to v2 target; no SQLite in v1
 - **Multi-turn dialog state** — v2/v3 per DEFERRED.md
-- **Real tool adapters** (Notion/Gmail/Calendar/Clipboard) — v3+; v1 uses Ronin's fake adapters
+- **Real tool adapters** (Notion/Gmail/Calendar/Clipboard) — implemented (ADRs 0013-0015, `src/baymax/real_tools/`) but never run against live APIs; the model is trained only on the fake contract (`tool-contract/1`)
 - **LLM-as-judge scoring** — ADR 0008 (no longer deferred); scorer updates are Ronin's, current scorer stays in use
 - **Third + fourth backend classes** (Anthropic, other MLX variants) — factory dict makes trivial to add; not v1 scope
 - **Backend capability declaration via `.capabilities()`** — considered and rejected in favor of interface uniformity (§8 invariant #1). If a 4th+ backend surfaces genuine capability divergence, revisit.
