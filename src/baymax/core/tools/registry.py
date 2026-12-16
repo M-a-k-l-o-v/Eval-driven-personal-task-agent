@@ -4,7 +4,8 @@ Single source of truth for model-facing tool schemas. `eval/` and `models/` impo
 
 - `tool-contract/1` is FROZEN: an exact copy of the closeout release's `FAKE_TOOL_SCHEMAS`.
   Its content and key order feed the prompt and training format. Do not edit it.
-- `tool-contract/2` is a DRAFT for the real-tools work. A change needs both owners' approval.
+- `tool-contract/2` is accepted (ADR 0013) and implemented by the real tool adapters. A change
+  needs both owners' approval.
 
 Config-only values (Notion data source id, property mapping, calendar id, sender address)
 never appear in a model-facing schema.
