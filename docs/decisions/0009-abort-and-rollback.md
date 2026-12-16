@@ -1,6 +1,6 @@
 # ADR 0009 — Abort and rollback (reversibility, undo_action)
 
-**Status**: Proposed for v1 contract; rollback execution deferred to v2 (per [RONIN_SYNC.txt](../../RONIN_SYNC.txt) Tier 3 #15)
+**Status**: Accepted for v1 contract (confirmed by Marv 2026-12-16); rollback execution deferred to v2 (per [RONIN_SYNC.txt](../../RONIN_SYNC.txt) Tier 3 #15)
 **Date**: 2026-06-20
 **Author**: Marv
 **Related**: [ADR 0001](0001-agent-loop-pattern.md), [ADR 0002](0002-tool-call-schema.md), [docs/DEFERRED.md](../DEFERRED.md)

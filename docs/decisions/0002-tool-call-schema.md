@@ -1,6 +1,6 @@
 # ADR 0002 — Tool-call schema and contract
 
-**Status**: Proposed (Marv to confirm)
+**Status**: Accepted (confirmed by Marv 2026-12-16)
 **Date**: 2026-06-20
 **Author**: Marv
 **Related**: [ADR 0001](0001-agent-loop-pattern.md), [ADR 0007](0007-state-store.md), [ADR 0009](0009-abort-and-rollback.md), `src/baymax/core/schemas/tool_call.schema.json` (never written; the schemas live in the registry, [src/baymax/core/tools/registry.py](../../src/baymax/core/tools/registry.py)), [docs/DEFERRED.md](../DEFERRED.md)

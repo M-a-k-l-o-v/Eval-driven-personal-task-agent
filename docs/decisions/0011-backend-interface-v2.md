@@ -1,6 +1,6 @@
 # ADR 0011 — Backend Interface v2
 
-**Status**: Proposed (Marv to confirm after review)
+**Status**: Accepted (confirmed by Marv 2026-12-16)
 **Date**: 2026-08-21
 **Author**: Marv
 **Related**: [ADR 0001](0001-agent-loop-pattern.md), [ADR 0002](0002-tool-call-schema.md), [ADR 0005](0005-inference-backend.md) (superseded for v2), [ADR 0006](0006-trace-format.md), [ADR 0010](0010-telemetry.md), [ADR 0012](0012-model-registry.md), [docs/BACKEND_FLOW.md](../BACKEND_FLOW.md), docs/METHODOLOGY.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md) §4; § numbers cite the old file)

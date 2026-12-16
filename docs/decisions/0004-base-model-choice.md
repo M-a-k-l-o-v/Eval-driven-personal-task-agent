@@ -1,6 +1,6 @@
 # ADR 0004 - Base model choice and baseline ladder
 
-**Status**: Proposed
+**Status**: Accepted (confirmed by Marv 2026-12-16)
 **Date**: 2026-06-23
 **Author**: Ronin
 **Related**: [docs/ROADMAP.md](../ROADMAP.md), [docs/BENCHMARKING.md](../BENCHMARKING.md), [ADR 0005](0005-inference-backend.md), docs/WRITEUP_INFO.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md))

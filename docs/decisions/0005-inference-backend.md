@@ -1,6 +1,6 @@
 # ADR 0005 — Inference backend (swappable abstraction)
 
-**Status**: Proposed (Marv to confirm)
+**Status**: Accepted (confirmed by Marv 2026-12-16); the v2 backend interface is in [ADR 0011](0011-backend-interface-v2.md)
 **Date**: 2026-06-20
 **Author**: Marv
 **Related**: [ADR 0001](0001-agent-loop-pattern.md), [ADR 0002](0002-tool-call-schema.md), docs/WRITEUP_INFO.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md)), [src/baymax/service/inference.py](../../src/baymax/service/inference.py), [src/baymax/service/api.py](../../src/baymax/service/api.py)

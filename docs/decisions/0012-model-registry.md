@@ -1,6 +1,6 @@
 # ADR 0012 — Model Registry
 
-**Status**: Proposed (Marv to confirm after review + open items resolved with Ronin)
+**Status**: Accepted (confirmed by Marv 2026-12-16)
 **Date**: 2026-08-21
 **Author**: Marv
 **Related**: [ADR 0004](0004-base-model-choice.md), [ADR 0011](0011-backend-interface-v2.md), docs/METHODOLOGY.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md) §4; § numbers cite the old file) §8, [docs/BACKEND_FLOW.md](../BACKEND_FLOW.md) §6, [RONIN_SYNC.txt](../../RONIN_SYNC.txt) B-tier B2/B3/B4
