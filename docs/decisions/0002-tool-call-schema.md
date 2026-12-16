@@ -3,7 +3,7 @@
 **Status**: Proposed (Marv to confirm)
 **Date**: 2026-06-20
 **Author**: Marv
-**Related**: [ADR 0001](0001-agent-loop-pattern.md), [ADR 0007](0007-state-store.md), [ADR 0009](0009-abort-and-rollback.md), [src/baymax/core/schemas/tool_call.schema.json](../../src/baymax/core/schemas/tool_call.schema.json), [docs/DEFERRED.md](../DEFERRED.md)
+**Related**: [ADR 0001](0001-agent-loop-pattern.md), [ADR 0007](0007-state-store.md), [ADR 0009](0009-abort-and-rollback.md), `src/baymax/core/schemas/tool_call.schema.json` (never written; the schemas live in the registry, [src/baymax/core/tools/registry.py](../../src/baymax/core/tools/registry.py)), [docs/DEFERRED.md](../DEFERRED.md)
 
 ---
 
@@ -190,4 +190,4 @@ why rejected - ahmed's v1 scorer is tool-call-comparison-based, not state-predic
 - Fake adapters surface area: `src/baymax/tools/FAKE_ADAPTERS.md`
 - [docs/DEFERRED.md](../DEFERRED.md) for v2/v3 deferrals tied to this contract
 - [ADR 0009](0009-abort-and-rollback.md) for reversibility + undo semantics
-- [docs/WRITEUP_INFO.md](../WRITEUP_INFO.md) for the broader project thesis
+- docs/WRITEUP_INFO.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md)) for the broader project thesis

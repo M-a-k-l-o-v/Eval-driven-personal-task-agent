@@ -2,7 +2,7 @@
 
 **Locked:** 2026-05-16
 **Amended:** 2026-11-27 (tool adapters split into four rows, tool-contract rules added)
-**Revisit at:** v1 retro (Jul 26), v2 retro (Sep 6)
+**Revisit at:** whenever scope or ownership changes (any change needs a PR to this file; see the last section)
 
 ---
 

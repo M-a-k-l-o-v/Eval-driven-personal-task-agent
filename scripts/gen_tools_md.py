@@ -105,12 +105,14 @@ def render(version: str) -> str:
     num = contract.version.rsplit("/", 1)[1]
     draft = num == "2"
     title = f"# BAYMAX tool list ({contract.version}"
-    title += ", DRAFT)" if draft else ", frozen, fake tool adapters)"
+    title += ", accepted)" if draft else ", frozen, fake tool adapters)"
     out = [title, ""]
     if draft:
         out += [
-            "> **DRAFT. Not adopted.** A schema change needs both owners' approval "
-            "(docs/OWNERSHIP.md rule 1). Closeout results (73/150) were on `tool-contract/1`",
+            "> **Accepted** (ADR 0013) and implemented by the real tool adapters. The fake tool "
+            "adapters, training data and eval scenarios are not on this contract yet. A schema "
+            "change needs both owners' approval (docs/OWNERSHIP.md). Closeout results (73/150) "
+            "were on `tool-contract/1`",
             "> and are never compared directly with results on this contract.",
             "",
         ]

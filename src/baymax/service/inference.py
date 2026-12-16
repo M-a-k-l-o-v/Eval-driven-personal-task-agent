@@ -7,7 +7,7 @@ Concrete backends (one per transport):
 - `MLXBackend` — local Apple-Silicon inference. Handles Qwen variants + LoRA adapters.
 - (v3+) `AnthropicBackend` — deferred.
 
-Uniformity principle (ADR 0011 §7 + METHODOLOGY): the Agent calls
+Uniformity principle (ADR 0011 §7 + docs/PROJECT.md §4): the Agent calls
 `plan_task()` / `interpret_results()` and never branches on backend type.
 Per-transport format shims live inside the backend. Descriptive metadata
 (`max_context`, `cost_model`, `provider`) is exposed for telemetry, NOT

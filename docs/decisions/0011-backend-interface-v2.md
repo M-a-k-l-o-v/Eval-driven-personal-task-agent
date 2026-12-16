@@ -3,7 +3,7 @@
 **Status**: Proposed (Marv to confirm after review)
 **Date**: 2026-08-21
 **Author**: Marv
-**Related**: [ADR 0001](0001-agent-loop-pattern.md), [ADR 0002](0002-tool-call-schema.md), [ADR 0005](0005-inference-backend.md) (superseded for v2), [ADR 0006](0006-trace-format.md), [ADR 0010](0010-telemetry.md), [ADR 0012](0012-model-registry.md), [docs/BACKEND_FLOW.md](../BACKEND_FLOW.md), [docs/METHODOLOGY.md](../METHODOLOGY.md)
+**Related**: [ADR 0001](0001-agent-loop-pattern.md), [ADR 0002](0002-tool-call-schema.md), [ADR 0005](0005-inference-backend.md) (superseded for v2), [ADR 0006](0006-trace-format.md), [ADR 0010](0010-telemetry.md), [ADR 0012](0012-model-registry.md), [docs/BACKEND_FLOW.md](../BACKEND_FLOW.md), docs/METHODOLOGY.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md) §4; § numbers cite the old file)
 
 ---
 
@@ -314,6 +314,6 @@ Why rejected: MLX errors are deterministic. Metal OOM's freeing event isn't sync
 - [ADR 0010](0010-telemetry.md) — telemetry infrastructure
 - [ADR 0012](0012-model-registry.md) — registry this backend reads from
 - [docs/BACKEND_FLOW.md](../BACKEND_FLOW.md) — visual reference diagrams
-- [docs/METHODOLOGY.md](../METHODOLOGY.md) — §7 uniformity, §8 registry integration
+- docs/METHODOLOGY.md (removed 2026-08-24; folded into [docs/PROJECT.md](../PROJECT.md) §4; § numbers cite the old file) — §7 uniformity, §8 registry integration
 - [RONIN_SYNC.txt](../../RONIN_SYNC.txt) B-tier — locked Phase 2 technical decisions
 - Design walkthrough transcript — chat session 2026-07-27 through 2026-08-21 with Claude

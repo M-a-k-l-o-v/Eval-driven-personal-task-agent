@@ -22,7 +22,7 @@ The **defining artifact** is the eval-driven agent + shipped repo, not any speci
 
 ## 2. What BAYMAX is NOT
 
-- **Not a daily-driver personal assistant** — fake adapters only, no OAuth to real Google / Notion, response quality too low to trust with real actions. Making it useful for real daily use would need 2-3 months more focused work (real adapters + bigger model + menu-bar UI + safety guardrails). Not on the roadmap.
+- **Not a daily-driver personal assistant** — the model is trained and evaluated on fake tools only (real adapters now exist but have never run against live APIs), and response quality is too low to trust with real actions. Making it useful for real daily use would need 2-3 months more focused work (live-tested real adapters + a model trained on them + bigger model + menu-bar UI + safety guardrails). Not on the roadmap.
 - **Not a research contribution** — the "small model + SFT for tool use" question has been researched extensively (xLAM 2024, ToolLLaMA 2023, Gorilla 2023, NexusRaven 2023). BAYMAX is a competent execution of a well-explored area, not novel.
 - **Not the primary CV flagship** — that's TADASHI-1 (robotics). BAYMAX is portfolio evidence of engineering + methodology discipline; TADASHI-1 is the research signal.
 - **Not a workshop / paper submission target** — see §5 writeup plan.
@@ -65,7 +65,7 @@ Current headline claim: **A + D reported honestly**. Neither requires the fine-t
 - **arXiv preprint** — post regardless. Free, immediate, citation-able.
 - **Blog post** — 2500-word technical writeup on personal site. Aim for /r/MachineLearning frontpage.
 - **HuggingFace model card + adapter publication** — Ronin uploads the fine-tuned Qwen adapter with methodology writeup as the model card. Industry-visible artifact.
-- **CV bullet** per Tadashi CV Segment 2 format: exact technical problem, exact stack, exact ownership, exact scale, exact result.
+- **CV bullet**: exact technical problem, exact stack, exact ownership, exact scale, exact result.
 
 Everything above earns its keep for portfolio + Master's application evidence. NeurIPS/ICLR workshops or main-track submissions do not.
 
@@ -101,7 +101,7 @@ Full ownership rules and PR protocol: [OWNERSHIP.md](OWNERSHIP.md).
 
 | Doc | Purpose |
 |---|---|
-| [ROADMAP.md](ROADMAP.md) | Realistic timeline to stepping-stone ship (~5 weeks from 2026-08-24) |
+| [ROADMAP.md](ROADMAP.md) | Todo list (checked against commit history) |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System design |
 | [OWNERSHIP.md](OWNERSHIP.md) | Module ownership + PR rules |
 | [BACKEND_FLOW.md](BACKEND_FLOW.md) / .html | Backend + agent design diagrams (post-ADR 0011 target) |
@@ -112,4 +112,4 @@ Full ownership rules and PR protocol: [OWNERSHIP.md](OWNERSHIP.md).
 
 ## 10. Meta
 
-This project is Marv's genuine engineering + methodology-discipline artifact for Canadian Master's applications (Dec 2026 - Feb 2027 deadlines) and industry interviews. It ships in stepping-stone scope by end of September 2026 and then Marv moves to the next `future_work/` project. Not designed to be evolved further post-ship.
+This project is Marv's genuine engineering + methodology-discipline artifact for Canadian Master's applications (Dec 2026 - Feb 2027 deadlines) and industry interviews. It ships in stepping-stone scope (no fixed date; see the todo list in [ROADMAP.md](ROADMAP.md)) and then Marv moves to the next `future_work/` project. Not designed to be evolved further post-ship.

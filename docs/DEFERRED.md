@@ -11,8 +11,8 @@ If any of these ever get built, it would be a NEW project reusing BAYMAX's archi
 ## Not in the shipped artifact
 
 ### Real API integrations
-- **Real Google Calendar / Notion / Gmail / system **clipboard** adapters** — fake in-memory adapters only. No OAuth, no real API auth, no rate limits, no network flakiness handling.
-- **Consequence**: BAYMAX cannot be used as a daily-driver assistant. Any successful eval scenario has zero real-world effect.
+- **Real adapters are implemented but not proven live.** Notion, Google Calendar, Gmail and clipboard adapters exist (ADRs 0013-0015, `src/baymax/real_tools/`, switch: `BAYMAX_TOOL_BACKEND=real`; default is the in-memory fakes). They are tested only against fake HTTP transports; live calls need `HAVE_LIVE_APIS=1` and have not been run.
+- **Consequence**: the closeout model was trained and scored on `tool-contract/1` fakes only, so any successful eval scenario has zero real-world effect. A model for `tool-contract/2` has not been trained.
 
 ### Larger model
 - **Only Qwen 2.5 1.5B + LoRA and OpenAI (gpt-4o-mini) supported.** Larger local models (Qwen 7B, Llama 3.1 8B, etc.) not integrated. Anthropic backend class placeholder mentioned in ADR 0011 but not implemented.
@@ -43,8 +43,8 @@ If any of these ever get built, it would be a NEW project reusing BAYMAX's archi
 - **Consequence**: user request that changes mind mid-execution has no clean abort path.
 
 ### Wall-clock / per-tool timeouts
-- **Only `max_plan_steps` (step-count budget).** No real time budgets on tool calls.
-- **Consequence**: fake adapters return in microseconds so no meaningful timeout risk; would matter for real adapters.
+- **Agent-level budget is `max_plan_steps` only.** Each tool adapter carries its own `timeout_s` (ADR 0014); there is no per-task wall-clock budget.
+- **Consequence**: fake adapters return in microseconds so timeouts never trigger in eval; they matter only for real adapters.
 
 ### OpenTelemetry / distributed tracing
 - **Custom ndjson traces only.** OTel migration considered in ADR 0006, not implemented.
@@ -60,7 +60,7 @@ If any of these ever get built, it would be a NEW project reusing BAYMAX's archi
 
 ### Per-tool cost accounting for real APIs
 - **Aggregate cost tracking only.** No per-tool spend attribution against real API quotas.
-- **Consequence**: doesn't apply since no real APIs; would matter if real adapters ever ship.
+- **Consequence**: not implemented. Real adapters now exist (ADR 0013-0015), so this would matter once they run live.
 
 ### Sensitivity-based verification (beyond just reversibility)
 - **Basic reversible/irreversible flag only** (designed in ADR 0009, not implemented since fakes are always reversible).
