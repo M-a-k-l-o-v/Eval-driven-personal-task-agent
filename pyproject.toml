@@ -68,14 +68,14 @@ ignore = []
 [tool.ruff.lint.per-file-ignores]
 # Legacy task_manager code — will be replaced by src/baymax_tools/notion/ during Phase 1.
 # Don't burn time hand-fixing style debt in code that's about to be discarded.
-"task_manager/*.py" = ["F541", "E501", "W291"]
+"legacy/task_manager/*.py" = ["F541", "E501", "W291"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 
 [tool.pyright]
-include = ["src", "task_manager", "tests"]
+include = ["src", "legacy/task_manager", "tests"]
 exclude = ["archive", ".venv", "**/__pycache__", "**/.*"]
 pythonVersion = "3.12"
 pythonPlatform = "All"
